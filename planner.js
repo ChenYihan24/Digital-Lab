@@ -10,7 +10,7 @@ function initial(mode,kind){
  other:['独立样本','','处理组','','','','']
  }[kind]
  return {mode,kind,unit,features,group,outputs:mode==='train'?splitFields(outputs)[0]||'':outputs,context,levels,
- question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,name:'',count:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
+ question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
 }
 function integer(text,max,label){
  let n=Number(text)
@@ -73,9 +73,11 @@ function layout(p){
  if(!p.unit.trim()||!p.batch.trim()||!output.length)throw Error('请填写实验单位、分组编号列和结果指标')
  if(p.mode==='train'&&(features.length<1||features.length>15||output.length!==1))throw Error('训练任务需要 1–15 个输入和一个目标')
  if(p.mode==='stats'&&!p.group.trim())throw Error('请填写组别列名')
- const head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
+ let head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
+ if(p.mode==='stats'&&p.schema)head=JSON.parse(p.schema)
+ else if(['paired','long'].includes(p.structure))for(const v of [p.subject,p.axis])if(v&&!head.includes(v))head.push(v)
  if(head.length>80||new Set(head).size!==head.length||head.some(x=>/^[=+@-]/.test(x)))throw Error('列名须唯一且不以公式符开头，最多 80 列。请检查是否重复填写同一字段')
- const count=plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
+ const count=p.schema?0:plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
  if(p.rounds)integer(p.rounds,5000,'实验轮次')
  return {head,plan,output,count,features,meta}
 }
@@ -92,7 +94,7 @@ function summarize(data,id,g,targets){
  if(new Set(data.map(r=>r[id])).size!==data.length)throw Error('独立编号重复。请先按实验单位汇总技术重复，配对或纵向数据需另行分析。')
  const groups=new Map()
  for(let r of data){if(!groups.has(r[g]))groups.set(r[g],[]);groups.get(r[g]).push(r)}
- if(groups.size>100)throw Error('组别超过 100，请核对分组列')
+ if(groups.size>250)throw Error('组别超过 250，请核对分组列')
  return [...groups].flatMap(([key,a])=>targets.map(j=>{
   const values=a.map(r=>r[j]).filter(v=>v!=='').map(Number).sort((x,y)=>x-y)
   if(!values.every(Number.isFinite))throw Error('指标列包含非数值，请移除单位、百分号或文字')
