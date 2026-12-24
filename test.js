@@ -11,3 +11,23 @@ for(let cls of [true,false]){
  assert.throws(()=>validate(rows.map(r=>({...r,g:1})),cls))
  console.log(cls?'classification':'regression',r.value,r.baseline)
 }
+const {initial,layout,templateRows,summarize}=require('./planner.js')
+let im=initial('train','image');im.count='17';im.rounds='3'
+assert.equal(templateRows(im).length,18)
+assert(!layout(im).head.includes('制备编号'))
+assert(templateRows(im)[0].includes('标签来源'))
+let flow=initial('stats','flow')
+assert.equal(templateRows(flow).length,1)
+let a=summarize([['a','D','20'],['b','D','10'],['c','C','']],0,1,[2])
+assert.equal(a[0][4],15);assert.equal(a[1][3],1)
+assert.throws(()=>summarize([['a','A',1],['a','B',2]],0,1,[2]))
+let plan=initial('plan','flow')
+Object.assign(plan,{budget:'4',times:'3',exclude:'C,高',reference:'B,低'})
+let {picked,runs}=layout(plan).plan
+assert.equal(new Set(picked.map(String)).size,4)
+assert.equal(runs.length,12)
+assert.deepEqual(picked[0],['B','低'])
+assert(!picked.some(r=>String(r)==='C,高'))
+assert.deepEqual(runs,layout(plan).plan.runs)
+plan.budget='6';assert.throws(()=>layout(plan))
+console.log('Survey templates, sample summaries and constrained first designs passed')

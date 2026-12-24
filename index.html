@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Digital Lab · 科研工作台</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#152f45;font:15px/1.6 "Microsoft YaHei",sans-serif}nav{position:fixed;inset:0 auto 0 0;background:#10283b;color:white;width:211px;padding:26px 18px;overflow:auto}.brand{font:bold 23px Arial;display:flex;align-items:center;gap:10px;margin:0 6px 42px}small,.foot{font-size:12px;color:#7990a2;letter-spacing:1px}nav small,.foot{display:block;margin:15px;color:#a1b7c7}.foot{margin-top:60px;line-height:2.3}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #d4dfe6;border-radius:7px;padding:9px 15px;max-width:100%}button{cursor:pointer;font-weight:500}button:hover{border-color:#138779;color:#08786d;background:#effaf8}nav button{width:100%;background:none;border:0;text-align:left;margin:3px 0;color:#d1dce5;padding:11px 15px}nav i{font:13px monospace;margin-right:19px;color:#7fc2c0}nav .on{background:#225060;color:white}main{margin-left:211px}header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{background:white;height:69px;padding:0 4%;justify-content:space-between;border-bottom:1px solid #e1e7ec}#content{padding:30px 4%;max-width:1560px;margin:auto}h1{font-size:29px;margin:0 0 6px}h2{font-size:18px;margin:0 0 15px}p{margin:6px 0 18px;color:#587083}.grid,.metrics{display:grid;gap:19px;grid-template-columns:1.9fr 1fr;margin:18px 0}.metrics{grid-template-columns:repeat(4,1fr)}.card,.hero{min-width:0;padding:23px;background:white;border-radius:13px;border:1px solid #dfe7ed;margin-bottom:16px;overflow:auto}.grid .card,.metrics .card{margin:0}.metrics strong{display:block;font:600 31px/1.6 Arial;color:#133c51}.hero{background:#12384b;color:white;padding:32px;position:relative}.hero p{color:#c5dce2}.hero small{color:#70ddcb}.hero button{color:#17394a}.hero .pri,.pri{background:#007d70;border-color:#007d70;color:white}.hero .pri{background:#83ead2;color:#113b42}.pri:hover{background:#12665d;color:white}.hero svg{position:absolute;right:1%;top:0;height:100%;width:36%;pointer-events:none}.note{background:#e6f5f1;color:#17645a;padding:16px;border-radius:8px;margin:16px 0}.warn{background:#fff2df;color:#91581e}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}td,th{text-align:left;padding:12px 10px;border-bottom:1px solid #e5edf0}th{background:#f3f7fa;font-weight:500;color:#597387}input[type=checkbox]{accent-color:#007d70}td input{width:125px}label{display:block;margin:12px 0}input,select{padding:7px 10px}#msg{position:fixed;bottom:24px;right:25px;background:#15374c;color:white;padding:16px;max-width:80%;border-radius:9px}#msg:empty{display:none}.chart{display:block;width:100%;max-height:315px}b{color:#08776c}.bar{height:7px;background:#dce6eb;margin:6px 0 17px}.bar div{height:100%;background:#138a80}.drop{border:2px dashed #bdd2dc;border-radius:10px;padding:25px;text-align:center}details{padding:15px;border-bottom:1px solid #dfe7ed}summary{cursor:pointer;font-weight:bold} @media(max-width:950px){.hero svg{display:none}.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}nav{position:static;width:100%;padding:10px}.brand{margin:4px}nav small,.foot{display:none}#menu{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}nav i{display:none}main{margin:0}header{height:auto;padding:10px}}@media print{nav,header,button,#msg{display:none}main{margin:0}.card{break-inside:avoid;overflow:visible}body{background:white}}
-</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br>V0.1　/　离线版</div></nav><main><header><span id="crumb"></span><button onclick="go(1)" id="project"></button></header><div id="content"></div></main><div id="msg" role="alert"></div><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:18px;margin:20px 0 28px}.choices button{padding:24px;text-align:left;display:flex;flex-direction:column;gap:13px;border-radius:13px;box-shadow:0 3px 9px #12384b05}.choices strong{font-size:21px}.choices span{color:#587083;line-height:1.8}.choices small{color:#007d70;font-weight:bold}.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}.form label{margin:0;color:#37556a}.form input,.form select,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;background:#f8fbfc;font:inherit;border:1px solid #c7d7e2;border-radius:7px;color:#183349}.form input:focus,textarea:focus{outline:2px solid #168376}.compact strong{font:600 17px/1.8 'Microsoft YaHei',sans-serif;margin-top:6px}.compact .card{padding:15px}.scroll{overflow:auto;margin-bottom:16px}.hero h1{max-width:68%;margin:12px 0}.hero p{max-width:65%}h1,h2,p{overflow-wrap:anywhere}.hero button:hover{color:#12384b}#project{max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:760px){.form{grid-template-columns:1fr}.hero h1,.hero p{max-width:100%}.hero h1{font-size:23px}.choices{gap:10px}.choices button{padding:18px}}
+</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br>V0.2　/　离线版</div></nav><main><header><span id="crumb"></span><button onclick="go(1)" id="project"></button></header><div id="content"></div></main><div id="msg" role="alert"></div><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
 function forest(rows,cls,seed=42){
  const p=rows[0].x.length, rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  function leaf(a){
@@ -113,6 +114,234 @@ if(typeof module!=='undefined')module.exports={csvParse,normalize}
 
 
 ;
+// Project templates, independent of the UI and the prediction engine.
+const modes={train:'训练预测模型',stats:'分析已有数据',plan:'生成首轮组合'}
+const kinds={image:'细胞图像',flow:'药物与流式',material:'材料与工艺',other:'自定义实验'}
+const splitFields=s=>s.split(/[,，\n]/).map(v=>v.trim()).filter(Boolean)
+function initial(mode,kind){
+ const [unit,features,group,outputs,context,levels,question]={
+ image:['独立培养样本','细胞面积 (μm²),圆度 (1),纹理对比度 (1)','培养条件','干性评分 (1)','图像文件名,供体编号,成像设置,标签来源','培养条件: A,B,C\n观察时间点: T1,T2','能否用细胞图像特征预测独立测得的干性评分？'],
+ flow:['独立处理样本','药物浓度 (μM),处理时间 (h)','药物组','阳性率 (%),MFI (a.u.)','FCS文件名,供体编号,门控版本,母群,有效事件数','药物组: A,B,C\n剂量档: 低,高','不同药物组的阳性率和荧光强度有何差异？'],
+ material:['独立制备','浓度 (%),温度 (℃)','配方组','弹性模量 (kPa)','材料批号,仪器编号','材料: A,B,C\n工艺: P1,P2','如何比较不同配方的材料性能？'],
+ other:['独立样本','','处理组','','','','']
+ }[kind]
+ return {mode,kind,unit,features,group,outputs:mode==='train'?splitFields(outputs)[0]||'':outputs,context,levels,
+ question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,name:'',count:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
+}
+function integer(text,max,label){
+ let n=Number(text)
+ if(!Number.isInteger(n)||n<1||n>max)throw Error(label+'应为 1–'+max+' 的整数')
+ return n
+}
+function combinations(p){
+ const factors=p.levels.split('\n').filter(s=>s.trim()).map(s=>{
+  let m=s.match(/^([^:：]+)[:：](.+)$/)
+  if(!m)throw Error('每行按“因素名：水平1,水平2”填写')
+  const values=splitFields(m[2])
+  if(!m[1].trim()||values.length<2||new Set(values).size!==values.length)throw Error('每个因素至少需要两个不同的水平')
+  let nums=values.map(Number),min=Math.min(...nums),span=Math.max(...nums)-min
+  const numeric=nums.every(Number.isFinite)
+  if(numeric&&new Set(nums).size!==nums.length)throw Error('同一因素含数值重复的水平')
+  return {name:m[1].trim(),values,scaled:numeric?nums.map(v=>(v-min)/span):null}
+ })
+ if(!factors.length||factors.length>10)throw Error('请填写 1–10 个因素')
+ const total=factors.reduce((n,f)=>n*f.values.length,1)
+ if(total>10000)throw Error('候选组合超过 10000，请减少因素或水平')
+ let all=[[]]
+ for(let f of factors)all=all.flatMap(row=>f.values.map((_,j)=>row.concat(j)))
+ const decode=r=>r.map((j,i)=>factors[i].values[j])
+ const excluded=p.exclude.split('\n').filter(v=>v.trim()).map(splitFields)
+ for(let x of excluded)if(x.length!==factors.length||x.some((v,i)=>!factors[i].values.includes(v)))throw Error('排除项需按因素顺序写出完整且有效的组合')
+ all=all.filter(r=>!excluded.some(x=>decode(r).every((v,i)=>v===x[i])))
+ let n=integer(p.budget,Math.min(250,all.length),'不同组合数'),times=integer(p.times,50,'每组合独立重复数')
+ if(n*times>5000)throw Error('总记录数超过 5000')
+ const pool=all.map(r=>({r,d:Infinity})),picked=[]
+ const dist=(a,b)=>a.reduce((s,j,i)=>{let f=factors[i];return s+(f.scaled?(f.scaled[j]-f.scaled[b[i]])**2:Number(j!==b[i]))},0)
+ // Keep a specified control, then greedily maximize distance to the nearest chosen condition.
+ let first=p.reference.trim()?all.findIndex(r=>JSON.stringify(decode(r))===JSON.stringify(splitFields(p.reference))):0
+ if(first<0)throw Error('必选组合无效或已排除')
+ let use=factors.map(f=>f.values.map(()=>0))
+ while(picked.length<n){
+  let best=first
+  if(picked.length){
+   let high=-1,cost=Infinity
+   pool.forEach(({r,d},idx)=>{
+    const penalty=r.reduce((s,j,i)=>s+use[i][j],0)
+    if(d>high||d===high&&penalty<cost){best=idx;high=d;cost=penalty}
+   })
+  }
+  const r=pool.splice(best,1)[0].r
+  picked.push(decode(r));r.forEach((j,i)=>use[i][j]++)
+  for(let obj of pool)obj.d=Math.min(obj.d,dist(r,obj.r))
+ }
+ let runs=[]
+ for(let rep=1;rep<=times;rep++)picked.forEach((r,j)=>runs.push(['C'+(j+1),rep,...r]))
+ let seed=2026
+ for(let i=runs.length-1;i>0;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  let j=Math.floor(seed/4294967296*(i+1));[runs[i],runs[j]]=[runs[j],runs[i]]
+ }
+ return {total,available:all.length,runs,picked,names:factors.map(f=>f.name),missed:factors.flatMap((f,i)=>f.values.filter((_,j)=>!use[i][j]).map(v=>f.name+' '+v))}
+}
+function layout(p){
+ const plan=p.mode==='plan'?combinations(p):null
+ const output=splitFields(p.outputs),meta=splitFields(p.context).filter(v=>v!==p.batch&&v!==p.unit+'编号'),features=splitFields(p.features)
+ if(!p.unit.trim()||!p.batch.trim()||!output.length)throw Error('请填写实验单位、分组编号列和结果指标')
+ if(p.mode==='train'&&(features.length<1||features.length>15||output.length!==1))throw Error('训练任务需要 1–15 个输入和一个目标')
+ if(p.mode==='stats'&&!p.group.trim())throw Error('请填写组别列名')
+ const head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
+ if(head.length>80||new Set(head).size!==head.length||head.some(x=>/^[=+@-]/.test(x)))throw Error('列名须唯一且不以公式符开头，最多 80 列。请检查是否重复填写同一字段')
+ const count=plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
+ if(p.rounds)integer(p.rounds,5000,'实验轮次')
+ return {head,plan,output,count,features,meta}
+}
+function templateRows(p){
+ const {head,plan,count}=layout(p)
+ return [head,...Array.from({length:count},(_,i)=>{
+  const r=['S'+String(i+1).padStart(3,'0'),'','',...(plan?plan.runs[i]:[])]
+  return r.concat(Array(head.length-r.length).fill(''))
+ })]
+}
+function summarize(data,id,g,targets){
+ if(id<0||g<0||!targets.length)throw Error('请选择独立编号、组别和至少一个数值指标')
+ if(data.some(r=>!r[id]||!r[g]))throw Error('独立编号与组别不可缺失')
+ if(new Set(data.map(r=>r[id])).size!==data.length)throw Error('独立编号重复。请先按实验单位汇总技术重复，配对或纵向数据需另行分析。')
+ const groups=new Map()
+ for(let r of data){if(!groups.has(r[g]))groups.set(r[g],[]);groups.get(r[g]).push(r)}
+ if(groups.size>100)throw Error('组别超过 100，请核对分组列')
+ return [...groups].flatMap(([key,a])=>targets.map(j=>{
+  const values=a.map(r=>r[j]).filter(v=>v!=='').map(Number).sort((x,y)=>x-y)
+  if(!values.every(Number.isFinite))throw Error('指标列包含非数值，请移除单位、百分号或文字')
+  const n=values.length,avg=values.reduce((s,v)=>s+v,0)/n
+  return [key,j,n,a.length-n,avg,n>1?Math.sqrt(values.reduce((s,v)=>s+(v-avg)**2,0)/(n-1)):NaN,n?(values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2:NaN]
+ }))
+}
+if(typeof module!=='undefined')module.exports={initial,layout,templateRows,combinations,summarize}
+
+;
+let profile=null,draft=null,stage=0
+const actionText={train:'建立分类或回归模型，按独立来源验证预测表现。',stats:'比较不同处理组的数值指标，查看分布与缺失情况。',plan:'还没有数据？从可行水平中选出第一轮测试条件。'}
+const kindText={image:'图像特征表与独立标签',flow:'门控后导出的样本统计值',material:'配方、设备与性能指标',other:'自定义字段与结果'}
+function chooseCards(opts,info,fn){
+ return '<div class="choices">'+Object.keys(opts).map((key,i)=>'<button onclick="'+fn+'(\''+key+'\')"><small>0'+(i+1)+'　↗</small><strong>'+opts[key]+'</strong><span>'+info[key]+'</span></button>').join('')+'</div>'
+}
+function start(mode){draft={mode};stage=1;go(0)}
+function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
+function changeDraft(k,v){draft[k]=v}
+function field(k,title,placeholder='',type='text'){
+ let attr=' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
+ return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">')+'</label>'
+}
+function tips(p){
+ return {image:'本版接收提取好的图像特征表。每行对应独立样本，同一样本的视野先汇总。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。重复测量先汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
+}
+function questionnaire(){
+ if(stage===1)return card('02　主要数据来自哪里？','<p>'+modes[draft.mode]+'　 /　下一步可以自由修改预填字段。</p>'+chooseCards(kinds,kindText,'selectKind')+button('返回选择目的','stage=0;draft=null;go(0)'))
+ if(stage===3)return review(draft,true)
+ let p=draft,isPlan=p.mode==='plan',train=p.mode==='train'
+ return card('03　'+modes[p.mode]+'　 /　'+kinds[p.kind],'<p>下方为可修改的示例。字段列表用逗号分隔，单位写在括号里。</p><div class="form">'+
+ field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
+ field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
+ field('rounds','计划轮次（选填，可后续增加）','待定','number')+
+ (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('times','每种组合的独立重复数','','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
+ field('count','总样本行数（留空只生成表头）','根据实际样本数填写','number')+
+ (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select></label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
+ field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
+ field('outputs',train?'一个独立测量的目标':'要记录的数值指标，可多列','输入名称和单位')+
+ field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名')+'</div>'+note(tips(p))+
+ row(button('上一步','stage=1;go(0)')+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
+}
+function previewProject(){
+ try{
+  for(let k of Object.keys(draft))draft[k]=draft[k].trim()
+  if(!draft.name||!draft.question)throw Error('请填写项目名称和研究问题')
+  layout(draft);stage=3;go(0)
+ }catch(e){toast(e.message)}
+}
+function review(p,preview=false){
+ const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
+ const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
+ return card((preview?'04　确认项目 · ':'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
+ (plan?'<h2>首轮候选条件</h2><p>排除后可选 '+plan.available+' 组，选取 '+plan.picked.length+' 组，每组 '+esc(p.times)+' 次独立重复。按归一化数值距离与类别差异分散选点，再打乱执行顺序。</p>'+
+ (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
+ table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
+ note('预览最多 30 行。请人工复核相容性、对照与批次安排，完整顺序见 CSV。首轮方案只追求覆盖，未使用预测模型。'):'')+
+ '<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
+ row(preview?button('修改回答','stage=2;go(0)')+button('创建项目并生成模板','createProject()',true):button('下载记录模板 CSV','downloadTemplate()',true)+link('导入结果',3)+button('复制并修改问卷','draft={...profile};stage=2;go(0)')+(plan?button('转为分组分析项目','followPlan()'):'')))
+}
+function followPlan(){
+ let a=layout(profile)
+ draft={...profile,mode:'stats',name:project+' · 分析',group:'组合编号',features:['独立重复序号',...a.plan.names].join(','),count:String(a.count)}
+ stage=2;go(0)
+}
+function createProject(){
+ if(rows.length&&!confirm('请先保存需要保留的数据。创建新项目将切换当前工作区，继续吗？'))return
+ profile={...draft};draft=null;stage=0;project=profile.name;cls=profile.target==='cls'
+ rows=[];h=[];roles=[];units=[];source='';confirmed=false;limit='';invalidate()
+ go(2);snapshot(true)
+}
+function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
+function landing(){
+ if(stage>0)return questionnaire()
+ let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验，你想解决什么问题？</h1><p>选一个主要目标，回答几个问题，获得专属的记录表或首轮实验安排。</p>'+row(link('打开已保存项目',1)+button('体验微球示例','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
+ return banner+'<h2>01　选择研究目的</h2>'+chooseCards(modes,actionText,'start')+note('数据只在当前浏览器内处理。图像和流式项目使用已提取的特征或门控统计表。')
+}
+function hub(){
+ return card('研究项目',row(button('新建项目','stage=0;draft=null;profileChoice()',true)+(profile||rows.length?button('保存当前快照','snapshot()'):'')+button('体验微球示例','example()'))+
+ note('创建时保存问卷和模板。导入或修改数据后请手动保存快照。浏览器存储未加密，清理缓存可能导致丢失。')+
+ table(['项目','任务','记录数','日期','操作'],list().map((o,j)=>[esc(o.project),esc(modes[o.profile?.mode]||'预测'),o.rows.length,esc(o.date),button('打开','restore('+j+')')+button('删除','removeSnap('+j+')')])))
+}
+function profileChoice(){stage=-1;go(0)}
+function example(){
+ if(rows.length&&!confirm('切换至示例会替换未保存的数据，继续吗？'))return
+ stage=0;profile=null;cls=false;demo();go(0)
+}
+function roleDefaults(){
+ if(!profile)return
+ let p=profile
+ if(h.includes(p.unit+'编号'))roles=roles.map(r=>r==='id'?'-':r)
+ if(h.includes(p.batch))roles=roles.map(r=>r==='g'?'-':r)
+ roles=h.map((v,i)=>{
+  if(v===p.unit+'编号')return 'id'
+  if(v===p.batch)return p.mode==='train'?'g':'-'
+  if(p.mode!=='train'){
+   if(v===(p.mode==='plan'?'组合编号':p.group))return 'group'
+   return splitFields(p.outputs).includes(v)?'measure':roles[i]
+  }
+  if(v===p.outputs){if(cls)units[i]='类别';return 'y'}
+  if(splitFields(p.features).includes(v))return 'x'
+  return roles[i]
+ })
+}
+function statsMap(){
+ return card('02　选择组别与测量指标',table(['字段','示例值','用途'],h.map((v,i)=>[esc(v),esc(rows[0][i]),'<select onchange="edit('+i+',this.value)">'+['-','id','group','measure'].map((k,j)=>'<option value="'+k+'" '+(roles[i]===k?'selected':'')+'>'+['忽略','独立编号','组别','数值指标'][j]+'</option>').join('')+'</select>']))+link('按组统计 →',4,true))
+}
+function statsRows(){
+ const summary=summarize(rows,col('id'),col('group'),roles.flatMap((r,i)=>r==='measure'?[i]:[]))
+ return [['组别','指标','有效 n','缺失','均值','样本 SD','中位数'],...summary.map(([g,j,...a])=>[g,h[j],...a.map(fmt)])]
+}
+function statsPage(){
+ try{
+  let [head,...data]=statsRows()
+  return card(esc(project)+' · 描述性统计','<p>'+esc(profile.question)+'</p>'+table(head,data.map(r=>r.map(esc)))+note('每个指标单独排除空值。样本数小于 2 时不计算样本标准差。此页不推断显著性或因果关系。')+
+  row(button('下载汇总 CSV','saveFile(\'summary.csv\',csv(statsRows()))',true)+link('修改映射',3)+button('打印报告','window.print()')))
+ }catch(e){return card('检查数据',note(esc(e.message),true)+link('修改映射',3))}
+}
+function guidedView(i){
+ if(i===1)return hub()
+ if(i===0&&(stage||!profile&&!rows.length))return landing()
+ if(i===6)return null
+ if(!profile&&!rows.length)return card('从研究目的开始',link('填写项目问卷 →',0,true)+link('已有项目',1))
+ if(!profile)return i===2?card('示例项目',button('为我的研究定制模板','profileChoice()',true)):null
+ if(i===2||i===5&&profile.mode==='plan')return review(profile)
+ if(i===0)return card(esc(project),'<small>'+modes[profile.mode]+'　 /　'+kinds[profile.kind]+'</small><p>'+esc(profile.question)+'</p>'+row(link('查看模板',2)+link('导入表格',3,true)+(rows.length?link('分析 '+rows.length+' 条记录',4):'')+button('新建项目','profileChoice()')))+
+ (rows.length?card('数据预览 · '+esc(source),table(h.map(esc),rows.slice(0,5).map(r=>r.map(esc)))):note(tips(profile)))
+ if(i===5&&profile.mode==='stats')return card('当前任务为描述性分析',link('查看汇总',4)+button('规划新实验','start(\'plan\')',true))
+ if(profile.mode!=='train'&&(i===4||i===7))return rows.length?statsPage():card('尚未录入测量值',link('下载模板',2)+link('导入数据',3,true))
+ return null
+}
+
+;
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const names=['工作台','研究项目','实验设计','数据中心','智能分析','实验优化','知识库','分析报告']
 const button=(v,a,p=false)=>'<button class="'+(p?'pri':'')+'" onclick="'+a+'">'+v+'</button>',link=(v,i,p)=>button(v,'go('+i+')',p)
@@ -123,7 +352,7 @@ function toast(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()
 function saveFile(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const csv=rows=>rows.map(r=>r.map(v=>'"'+(typeof v==='string'&&/^[=+@\-\t\r]/.test(v)&&!Number.isFinite(+v)?"'":"")+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
 const fmt=v=>Number.isFinite(v)?Number(v.toFixed(3)):'—'
-let page=0,project='电喷雾微球优化',source='',h=[],rows=[],roles=[],units=[],cls=false,result=null,confirmed=false,limit='',design='浓度 (% w/v),电压 (kV),流速 (mL/h)',objective='平均直径 (μm)',approved=false
+let page=0,project='新建项目',source='',h=[],rows=[],roles=[],units=[],cls=false,result=null,confirmed=false,limit='',approved=false
 const xs=()=>roles.flatMap((r,i)=>r==='x'?[i]:[]),col=r=>roles.indexOf(r)
 function invalidate(){result=null;approved=false}
 function loadData(a,s,demo=false){
@@ -131,7 +360,7 @@ function loadData(a,s,demo=false){
  roles=h.map((v,j)=>/^(batch|批次|实验批次)$/i.test(v)?'g':/^(id|run id|制备编号|实验编号)$/i.test(v)?'id':'-')
  units=h.map(v=>v.match(/[（(](.+?)[）)]/)?.[1]||'')
  if(demo){roles=['id','g','x','x','x',cls?'-':'y',cls?'y':'-'];units[6]='类别';limit=cls?'0.75':'15'}
- else {let idx=h.indexOf(objective);if(idx>=0)roles[idx]='y';for(let j=0;j<h.length;j++)if(design.split(/[,，]/).map(t=>t.trim()).includes(h[j])&&roles[j]==='-')roles[j]='x'}
+ else roleDefaults()
 }
 function demo(){
  let a=[['制备编号','批次','浓度 (% w/v)','电压 (kV)','流速 (mL/h)','平均直径 (μm)','成球状态']]
@@ -140,7 +369,10 @@ function demo(){
 }
 async function upload(file){
  if(!file)return
- try{if(file.size>8000000)throw Error('文件超过 8 MB');let a=/\.xlsx$/i.test(file.name)?await excel(await file.arrayBuffer()):csvParse(await file.text());loadData(a,file.name);go(3);toast('已读取文件，请确认各列用途')}catch(e){toast(e.message)}
+ if(!/\.(csv|tsv|xlsx)$/i.test(file.name))return toast('请导入 CSV、TSV 或 XLSX 表格')
+ const owner=profile
+ if(rows.length&&!confirm('读取成功后将替换当前表格，请先保存需要保留的数据。继续吗？'))return
+ try{if(file.size>8000000)throw Error('文件超过 8 MB');let a=/\.xlsx$/i.test(file.name)?await excel(await file.arrayBuffer()):csvParse(await file.text());if(owner!==profile)return;loadData(a,file.name);go(3);toast('已读取文件，请确认各列用途')}catch(e){toast(e.message)}
 }
 function check(){
  const issues=[],x=xs(),y=col('y'),g=col('g'),id=col('id')
@@ -148,32 +380,42 @@ function check(){
  if(y<0)issues.push('请选择一个目标')
  if(id<0)issues.push('请选择唯一的独立实验编号')
  if(rows.length<8)issues.push('本版训练至少需 8 行，达到此数仍需评估可靠性')
+ if(profile?.kind==='image'&&g<0)issues.push('图像任务请指定同源分组列，防止同源图像跨折')
  if(!confirmed)issues.push('请确认每行对应独立实验，且输入在预测前已知')
  if([...x,y].some(j=>j>=0&&!units[j].trim()))issues.push('请填写输入和目标单位，无量纲请填 1，类别填“类别”')
  const data=rows.map((r,i)=>({id:r[id],x:x.map(j=>+r[j]),g:r[g<0?id:g],y:cls?r[y]:+r[y],line:i+2}))
  const bad=rows.flatMap((r,i)=>roles.some((role,j)=>role!=='-'&&(!r[j]||((role==='x'||role==='y'&&!cls)&&!Number.isFinite(+r[j]))))?[i+2]:[])
  if(bad.length)issues.push('空值或非数值共 '+bad.length+' 行，含表头行号 '+bad.slice(0,8).join('、'))
  const groups=new Set(data.map(r=>r.g)).size,nid=new Set(data.map(r=>r.id)).size,levels=new Set(data.map(r=>r.y)).size
- if(id>=0&&nid<rows.length)issues.push('制备编号重复，请按独立实验汇总后导入')
+ if(id>=0&&nid<rows.length)issues.push('独立编号重复，请按独立实验汇总后导入')
  if(groups<2)issues.push('无法留组验证，需补充独立组或批次')
  if(levels<2||cls&&levels>20)issues.push('目标无变化或分类超过 20 类，请检查任务')
  if(x.some(j=>new Set(rows.map(r=>+r[j])).size<2))issues.push('请移除没有变化的输入')
  if(y>=0&&x.some(j=>rows.every(r=>r[j]===r[y]||+r[j]===+r[y])))issues.push('输入与目标相同，存在数据泄漏')
  return {issues,data,groups,nid,levels}
 }
-function edit(i,v){if(['id','g','y'].includes(v))roles=roles.map(r=>r===v?'-':r);roles[i]=v;confirmed=false;invalidate();go(3)}
+function edit(i,v){if(['id','g','y','group'].includes(v))roles=roles.map(r=>r===v?'-':r);roles[i]=v;confirmed=false;invalidate();go(3)}
 function mapView(){
  return card('02　确认字段与单位',table(['列名','示例','用途','单位或类型'],h.map((v,i)=>[esc(v),esc(rows[0][i]),'<select onchange="edit('+i+',this.value)">'+['-','id','g','x','y'].map((k,j)=>'<option value="'+k+'" '+(roles[i]===k?'selected':'')+'>'+['忽略','独立实验编号','验证分组','输入 X','目标 Y'][j]+'</option>').join('')+'</select>','<input aria-label="单位" value="'+esc(units[i])+'" onchange="units['+i+']=this.value;invalidate();confirmed=false;go(3)">']))+task()+confirmBox()+link('检查数据质量 →',4,true))
 }
 function confirmBox(){return '<label><input type="checkbox" '+(confirmed?'checked':'')+' onchange="confirmed=this.checked;invalidate();go(page)"> 每行对应一次独立实验，输入在预测前已知，已核对单位和分组</label>'}
 function task(){return '<label>任务类型　<select onchange="changeTask(this.value)"><option value="0">回归 · 预测数值</option><option value="1" '+(cls?'selected':'')+'>分类 · 预测类别</option></select></label>'}
-function changeTask(v){cls=v==='1';if(['成球状态','平均直径 (μm)'].includes(objective))objective=cls?'成球状态':'平均直径 (μm)';confirmed=false;limit='';invalidate();if(source.startsWith('模拟数据 ·')&&h.length===7){roles[5]=cls?'-':'y';roles[6]=cls?'y':'-';limit=cls?'0.75':'15'}go(page)}
-function list(){try{return JSON.parse(localStorage.getItem('dlv1')||'[]')}catch{return []}}
-function snapshot(){
- try{if(!rows.length)throw Error('请先选择数据');let a=list();a.unshift({project,source,h,rows,roles,units,cls,limit,date:new Date().toLocaleString()});localStorage.setItem('dlv1',JSON.stringify(a));go(1);toast('数据快照已保存到此浏览器')}catch(e){toast('无法保存，请检查浏览器存储空间或权限')}
+function changeTask(v){
+ cls=v==='1';confirmed=false;limit='';invalidate()
+ if(profile)profile.target=cls?'cls':'reg'
+ else if(source.startsWith('模拟数据 ·')&&h.length===7){roles[5]=cls?'-':'y';roles[6]=cls?'y':'-';limit=cls?'0.75':'15'}
+ go(page)
 }
-function restore(i){let a=list()[i];if(a){({project,source,h,rows,roles,units,cls,limit}=a);confirmed=false;invalidate();go(3)}}
-function newProject(){let n=$('new').value.trim();if(!n)return toast('请输入项目名称');if(rows.length&&!confirm('切换将清空当前未保存的工作区，继续吗？'))return;project=n;h=[];rows=[];source='';roles=[];units=[];confirmed=false;limit='';invalidate();go(2)}
+function list(){try{return JSON.parse(localStorage.getItem('dlv1')||'[]')}catch{return []}}
+function snapshot(auto=false){
+ try{let a=list();a.unshift({profile,project,source,h,rows,roles,units,cls,limit,date:new Date().toLocaleString()})
+ localStorage.setItem('dlv1',JSON.stringify(a));if(!auto)go(1);toast(auto?'已创建项目，模板可下载':'已保存到本机浏览器')
+ }catch(e){toast('浏览器存储不可用或空间不足，当前内容仅保留在本页')}
+}
+function restore(i){
+ let a=list()[i];if(!a||rows.length&&!confirm('将替换当前未保存数据，继续吗？'))return
+ ;({project,source,h,rows,roles,units,cls,limit}=a);profile=a.profile||null;stage=0;draft=null;confirmed=false;invalidate();go(rows.length?3:2)
+}
 function diagram(){
  let data=result?result.results.map(r=>[r.y,r.p]):rows.map(r=>[+r[xs()[0]],+r[col('y')]])
  if(cls||!data.length||!xs().length||col('y')<0||data.some(r=>!r.every(Number.isFinite)))return note('在数据中心确认数值字段后可查看回归散点图。')
@@ -207,21 +449,17 @@ function predict(){
  let value=result.predict(x.map(Number));$('out').innerHTML=note('试算结果　'+esc(h[col('y')])+'　<b>'+esc(cls?value:fmt(value))+'</b>')+button('审核后下载候选条件','candidate()',true)
 }
 function candidate(){if(!$('out').querySelector('b'))return;saveFile('candidate.csv',csv([xs().map(j=>h[j]).concat('预测值 · 待验证'),xs().map(j=>$('x'+j).value).concat($('out').querySelector('b').innerText)]))}
-function template(){
- if(!objective.trim()||!design.trim())return toast('请填写变量与目标')
- let a=['制备编号','批次',...design.split(/[,，]/).map(v=>v.trim()),objective.trim()]
- if(a.includes('')||new Set(a).size<a.length)return toast('字段需要唯一且完整')
- saveFile('design.csv',csv([a,...Array.from({length:8},(_,i)=>['R0'+(i+1),...a.slice(1).map(()=>'')])]))
-}
+
 function view(i){
+ const guided=guidedView(i)
+ if(guided!==null)return guided
  let q=check(),dataInfo=metrics([['测量记录',rows.length],['独立编号',col('id')<0?'—':q.nid],['验证分组',col('g')<0?'—':q.groups],['输入变量',xs().length]])
  let status=note(q.issues.length?q.issues.map(esc).join('<br>'):'字段检查通过。请结合模型验证和实验背景判断结果。',!!q.issues.length)
  let empty=card('开始分析前，请先准备数据',link('打开数据中心',3,true))
  if(i===0)return '<div class="hero"><small>DIGITAL LAB　 /　研究工作台</small><h1>'+esc(project)+'</h1><p>'+esc(source||'新项目 · 暂无数据')+'</p>'+row(link('导入数据',3,true)+link('设计实验',2))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'+dataInfo+grid(card(result?'模型验证':'实验数据预览',rows.length?(cls?table(h.map(esc),rows.slice(0,5).map(r=>r.map(esc))):diagram()):'导入后查看'),card('下一步',!rows.length?link('导入文件',3):result?link('查看结果',7):status+link(q.issues.length?'核对字段':'开始分析',q.issues.length?3:4,true)))+note('本地工作区 · 刷新会丢失未保存记录。可在研究项目中保存数据快照。')
- if(i===1)return card('新建工作区',row('<input id="new" placeholder="项目名称">'+button('新建项目','newProject()',true)+button('载入模拟项目','if(confirm(\'将替换未保存的工作区，继续吗？\')){demo();go(0)}')))+card('本机数据快照',note('快照包含原表数据，存于此浏览器。请在可信设备上使用，不含训练模型。')+button('保存当前数据','snapshot()',true)+table(['项目','数据来源','保存时间','操作'],list().map((o,j)=>[esc(o.project),esc(o.source),esc(o.date),button('载入','restore('+j+')')+button('删除','removeSnap('+j+')')])))
- if(i===2)return grid(card('生成实验记录模板',task()+'<label>预测目标（含单位）<br><input style="width:100%" value="'+esc(objective)+'" onchange="objective=this.value"></label><label>预测前可获得的输入，用逗号分隔<br><input style="width:100%" value="'+esc(design)+'" onchange="design=this.value"></label>'+note('模板会附加制备编号与批次。默认生成 8 个编号，可增删，不代表所需样本量。')+row(button('下载 CSV 模板','template()',true)+link('已有数据',3))),card('实验前自查',['不同条件在各批次间均衡分配','每次独立制备都有唯一编号','技术重复保留原始明细，建模前汇总','预先定义成功标准或可接受误差'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('')))
- if(i===3)return card('01　读取本地文件','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();upload(event.dataTransfer.files[0])">拖放文件或选择表格　<input type="file" accept=".csv,.tsv,.xlsx" onchange="upload(this.files[0])"><p>首行为列名，支持 UTF-8 CSV、TSV 和普通 XLSX。文件不离开浏览器。</p></div><p>当前　'+esc(source||'等待导入')+'</p>')+(rows.length?mapView()+card('原始数据 · 前 8 行',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')
- if(i===6)return card('科研方法速查',[['该记录多少组数据？','先区分独立实验、批次与技术重复。没有通用的样本量保证，多拍图片无法替代新的独立制备。'],['分类还是回归？','预测成功与否选分类，预测直径等数值选回归。没有标签的数据可先预览，当前版本不做聚类。'],['随机森林适用吗？','可探索数值因素之间的非线性关系。先和简单基准比较，观察不同批次间误差。预测贡献不能证明因果作用。'],['如何验证新批次？','将同一批次留在同一折。每个组只验证一次，无批次时按独立编号划分。分类各折的召回率只计该折出现的类别。'],['如何读报告？','回归的平均绝对误差越低越好，分类平衡准确率为各类别召回率均值，越高越好。总体指标基于合并的折外预测。']].map(([a,b])=>'<details open><summary>'+a+'</summary><p>'+b+'</p></details>').join(''))
+
+ if(i===3)return card('01　读取本地文件','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();upload(event.dataTransfer.files[0])">拖放文件或选择表格　<input type="file" accept=".csv,.tsv,.xlsx" onchange="upload(this.files[0])"><p>首行为列名，支持 UTF-8 CSV、TSV 和普通 XLSX。文件不离开浏览器。</p></div><p>当前　'+esc(source||'等待导入')+'</p>')+(rows.length?(profile&&profile.mode!=='train'?statsMap():mapView())+card('原始数据 · 前 8 行',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')
+ if(i===6)return card('科研方法速查',[['该记录多少组数据？','先区分独立实验、批次与技术重复。没有通用的样本量保证，多拍图片无法替代新的独立实验。'],['分类还是回归？','预测成功与否选分类，预测直径等数值选回归。没有标签的数据可先预览，当前版本不做聚类。'],['随机森林适用吗？','可探索数值因素之间的非线性关系。先和简单基准比较，观察不同批次间误差。预测贡献不能证明因果作用。'],['如何验证新批次？','将同一批次留在同一折。每个组只验证一次，无批次时按独立编号划分。分类各折的召回率只计该折出现的类别。'],['如何读报告？','回归的平均绝对误差越低越好，分类平衡准确率为各类别召回率均值，越高越好。总体指标基于合并的折外预测。']].map(([a,b])=>'<details open><summary>'+a+'</summary><p>'+b+'</p></details>').join(''))
  if(!rows.length)return empty
  if(i===4)return dataInfo+card('数据质控　/　'+esc(source),status+(col('g')<0?note('未设置批次，将按独立编号验证，无法评估跨批次表现。',true):'')+confirmBox()+link('修改字段',3))+(!q.issues.length?card('随机森林 · '+(cls?'分类':'回归'),'<p>目标　'+esc(h[col('y')])+'　 /　40 棵树，最多 5 折，按组划分。与训练折的'+(cls?'多数类别':'平均值')+'比较。</p><label>预先设置'+metric()+(cls?'下限（0–1）':'上限')+'　<input type="number" id="limit" step="any" value="'+esc(limit)+'" oninput="invalidate();document.getElementById(\'performance\')?.remove()"></label><button id="run" class="pri" onclick="train()">训练并验证</button>')+performance():'')
  if(i===5)return !passed()?card('新条件试算',note('请先完成训练，且验证表现达到预设标准并优于基准。',true)+link('智能分析',4)):card('输入候选条件',xs().map(j=>'<label>'+esc(h[j])+'　'+bounds(j).join(' – ')+'　<input id="x'+j+'" type="number" step="any" oninput="document.getElementById(\'out\').innerHTML=\'\'" value="'+esc(rows[0][j])+'"></label>').join('')+button('预测','predict()',true)+'<div id="out"></div>'+note('仅检查各变量范围。新组合仍可能远离已有样本，需人工审核。此处仅用于试算。'))
@@ -229,10 +467,11 @@ function view(i){
 }
 function removeSnap(j){if(confirm('确认删除这条本地快照？')){let a=list();a.splice(j,1);localStorage.setItem('dlv1',JSON.stringify(a));go(1)}}
 function go(i){
+ if(i!==0){stage=0;draft=null}
  page=i;$('menu').innerHTML=names.map((n,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')"><i>0'+(j+1)+'</i>'+n+'</button>').join('')
  $('project').textContent=project+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
  $('content').innerHTML=(i?'<h1>'+names[i]+'</h1><p>'+esc(source)+'</p>':'')+view(i);window.scrollTo(0,0)
 }
-demo();go(0)
+go(0)
 
 </script></body></html>
