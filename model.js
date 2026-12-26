@@ -21,7 +21,7 @@ function forest(rows,cls,seed=42){
    for(let k=2;k<=a.length-2;k+=Math.max(1,Math.floor(a.length/24))){
     if(b[k-1].x[j]===b[k].x[j])continue
     let l=b.slice(0,k),r=b.slice(k),score=loss(l)+loss(r)
-    if(score<best){best=score;split={j,t:(l.at(-1).x[j]+r[0].x[j])/2,l,r}}
+    if(score<best){best=score;split={j,t:(l[l.length-1].x[j]+r[0].x[j])/2,l,r}}
    }
   }
   if(!split)return leaf(a)

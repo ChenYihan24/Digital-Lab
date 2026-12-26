@@ -24,7 +24,10 @@ async function excel(buf){
  async function xml(name){
   if(!files.has(name))throw Error('工作表结构不支持，请另存为 CSV')
   let [a,n,m]=files.get(name),stream=new Blob([buf.slice(a,a+n)]).stream()
-  if(m===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+  if(m===8){
+   try{stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))}
+   catch{throw Error('当前浏览器不支持 XLSX 解压，请另存为 CSV 或使用新版浏览器')}
+  }
   else if(m)throw Error('不支持该压缩方式')
   let reader=stream.getReader(),chunks=[]
   while(true){let {value,done}=await reader.read();if(done)break

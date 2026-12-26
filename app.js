@@ -1,12 +1,12 @@
-const $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
 const names=['工作台','研究项目','实验设计','数据中心','智能分析','实验优化','历史与建议','分析报告']
 const button=(v,a,p=false)=>'<button class="'+(p?'pri':'')+'" onclick="'+a+'">'+v+'</button>',link=(v,i,p)=>button(v,'go('+i+')',p)
 const card=(title,body)=>'<div class="card"><h2>'+title+'</h2>'+body+'</div>', note=(s,w=false)=>'<div class="note '+(w?'warn':'')+'">'+s+'</div>',table=(h,rs)=>'<table>'+[h,...rs].map((r,i)=>'<tr>'+r.map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table>'
 const metrics=p=>'<div class="metrics">'+p.map(([a,b])=>card('','<small>'+a+'</small><strong>'+b+'</strong>')).join('')+'</div>', row=s=>'<div class="row">'+s+'</div>',grid=(a,b)=>'<div class="grid">'+a+b+'</div>'
 let timer
 function toast(m){$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',5000)}
-function saveFile(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-const csv=rows=>rows.map(r=>r.map(v=>'"'+(typeof v==='string'&&/^[=+@\-\t\r]/.test(v)&&!Number.isFinite(+v)?"'":"")+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+function saveFile(name,data){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();if(isWeChat)toast('若微信未保存文件，请勿关闭此页。请核实备份已保存后再清理数据。');setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const csv=rows=>rows.map(r=>r.map(v=>'"'+(typeof v==='string'&&/^[=+@\-\t\r]/.test(v)&&!Number.isFinite(+v)?"'":"")+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')
 const fmt=v=>Number.isFinite(v)?Number(v.toFixed(3)):'—'
 let page=0,project='新建项目',source='',h=[],rows=[],roles=[],units=[],cls=false,result=null,confirmed=false,limit='',approved=false
 const xs=()=>roles.flatMap((r,i)=>r==='x'?[i]:[]),col=r=>roles.indexOf(r)

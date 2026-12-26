@@ -58,7 +58,7 @@ function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验，你想解决什么问题？</h1><p>选一个主要目标，回答几个问题，获得专属的记录表或首轮实验安排。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
+ let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>已有数据可直接导入。准备新实验时，选择下方目标生成记录表或首轮方案。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1)+button('体验示例','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
  return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('数据只在当前浏览器内处理。图像和流式项目使用已提取的特征或门控统计表。')
 }
 function profileChoice(){stage=-1;go(0)}

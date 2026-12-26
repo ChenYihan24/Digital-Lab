@@ -76,7 +76,7 @@ function plotSVG(series,opts,paired){
    const b=[...s.points.values()].sort((a,b)=>a-b)
    const q=p=>{let f=p*(b.length-1),i=Math.floor(f);return b[i]+(b[Math.ceil(f)]-b[i])*(f-i)}
    const top=Y(q(.75)),bottom=Y(q(.25))
-   svg+=path('M'+x+' '+Y(b[0])+'V'+Y(b.at(-1))+'m-8 0h16M'+(x-8)+' '+Y(b[0])+'h16',c,1.5)
+   svg+=path('M'+x+' '+Y(b[0])+'V'+Y(b[b.length-1])+'m-8 0h16M'+(x-8)+' '+Y(b[0])+'h16',c,1.5)
    svg+='<rect x="'+(x-26)+'" y="'+top+'" width="52" height="'+(bottom-top)+'" fill="'+c+'" fill-opacity=".12" stroke="'+c+'"/>'
    svg+=path('M'+(x-26)+' '+Y(q(.5))+'h52','#162f40',2.4)
   }else if(s.points.size){

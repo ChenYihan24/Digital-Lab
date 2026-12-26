@@ -1,5 +1,5 @@
 let saveTimer
-function scheduleNote(){dirty=true;statusText("正在编辑…");clearTimeout(saveTimer);const b=book;saveTimer=setTimeout(()=>{if(book===b)persist()},450)}
+function scheduleNote(){dirty=true;statusText("正在编辑…");clearTimeout(saveTimer);const b=book;saveTimer=setTimeout(()=>{saveTimer=null;if(book===b)persist()},450)}
 let book=null,books=[],saved='未打开项目',db,writing=Promise.resolve(),dirty=false,pending=null
 const fresh=()=>({label:'第 1 轮',goal:'',finding:'',next:'',files:[],chart:{},source:'',h:[],rows:[],roles:[],units:[],limit:'',cls:false})
 const current=()=>book?.rounds[book.active]
@@ -14,16 +14,56 @@ function dbOp(mode,fn){
   tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||Error('写入冲突'))
  })
 }
-async function initLab(){
+const isWeChat=typeof navigator!=='undefined'&&/MicroMessenger/i.test(navigator.userAgent)
+const onlineSite=typeof location!=='undefined'&&/^https?:$/.test(location.protocol)
+async function copySite(){
+ const field=$('siteURL')
+ field.value=onlineSite?location.origin+location.pathname:'https://chenyihan24.github.io/Digital-Lab/'
  try{
-  db=await new Promise((resolve,reject)=>{
+  await navigator.clipboard.writeText(field.value)
+  toast('已复制平台地址，不含实验数据')
+ }catch{
+  field.hidden=false;field.focus();field.select()
+  toast('请长按选中的网址复制')
+ }
+}
+function projectId(){
+ if(typeof crypto.randomUUID==='function')return crypto.randomUUID()
+ return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+}
+async function initLab(){
+ $('edition').textContent='v0.3.1 / '+(onlineSite?'网页版':'离线版')
+ $('wechat').hidden=!isWeChat
+ const dlg=$('preview')
+ if(!dlg.showModal){
+  dlg.showModal=()=>dlg.setAttribute('open','')
+  dlg.close=()=>dlg.removeAttribute('open')
+ }
+ let timeout,expired=false
+ try{
+  // A suspended WebView may never finish opening IndexedDB. Do not
+  // let a late result replace work started in temporary mode.
+  const load=async()=>{
+   const connection=await new Promise((resolve,reject)=>{
    const req=indexedDB.open('digital-lab-v3',1)
    req.onupgradeneeded=()=>req.result.createObjectStore('projects',{keyPath:'id'})
    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
-  })
-  let data=await dbOp('readonly',s=>s.getAll())
+   req.onblocked=()=>statusText('请关闭其他已打开的工作台')
+   })
+   if(expired){connection.close();return []}
+   db=connection
+   return dbOp('readonly',s=>s.getAll())
+  }
+  const data=await Promise.race([load(),new Promise((_,reject)=>{
+   timeout=setTimeout(()=>reject(Error('本机存储响应超时')),8000)
+  })])
   books=data.sort((a,b)=>b.updated-a.updated)
- }catch{statusText('本地存储不可用，请导出备份')}
+ }catch{
+  expired=true
+  if(db)db.close()
+  db=null
+  statusText('临时模式，无法自动保存，请导出备份')
+ }finally{clearTimeout(timeout)}
  go(0)
 }
 function persist(){
@@ -48,6 +88,11 @@ function persist(){
   if(book===b&&stamp===b.updated){dirty=false;statusText('已保存到本机')}
  }).catch(()=>{if(book===b){dirty=true;statusText('保存失败或版本冲突，请立即备份')}})
 }
+function flushNotes(){
+ if(saveTimer&&dirty&&book){clearTimeout(saveTimer);saveTimer=null;persist()}
+}
+window.addEventListener('pagehide',flushNotes)
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)flushNotes()})
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 function enter(b,i=b.active,dest){
  pack();pending=null;book=b;b.active=i;profile=b.profile;project=profile.name
@@ -61,7 +106,7 @@ function enter(b,i=b.active,dest){
  go(dest??(rows.length?3:2))
 }
 function newBook(p,rounds=[{...fresh(),cls:p.target==='cls'}],i=0,dest){
- const b={id:crypto.randomUUID(),profile:structuredClone(p),rounds,active:i,rev:0}
+ const b={id:projectId(),profile:JSON.parse(JSON.stringify(p)),rounds,active:i,rev:0}
  books.unshift(b);enter(b,i,dest);persist()
 }
 function newRound(){
@@ -96,7 +141,7 @@ function exportDesign(){
  saveFile('DigitalLab.template.json',JSON.stringify({format:'DL3-template',profile:JSON.parse($('preview').querySelector('pre').textContent)}));$('preview').close()
 }
 function validProfile(p){
- if(!p||typeof p.mode!=='string'||typeof p.kind!=='string'||!Object.hasOwn(modes,p.mode)||!Object.hasOwn(kinds,p.kind))throw Error('项目类型不支持')
+ if(!p||typeof p.mode!=='string'||typeof p.kind!=='string'||!Object.prototype.hasOwnProperty.call(modes,p.mode)||!Object.prototype.hasOwnProperty.call(kinds,p.kind))throw Error('项目类型不支持')
  let out=initial(p.mode,p.kind)
  for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping']){
   if(p[k]!==undefined){if(typeof p[k]!=='string')throw Error('配置损坏');out[k]=p[k]}
