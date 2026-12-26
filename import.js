@@ -39,17 +39,18 @@ async function excel(buf){
   return doc
  }
  let wb=await xml('xl/workbook.xml'),rel=await xml('xl/_rels/workbook.xml.rels')
- let sheets=[...wb.getElementsByTagName('sheet')],idx=0
+ let sheets=[...wb.getElementsByTagNameNS('*','sheet')],idx=0
  if(sheets.length>1){let s=prompt('输入要读取的工作表序号\n'+sheets.map((x,i)=>(i+1)+' · '+x.getAttribute('name')).join('\n'),'1');idx=Number(s)-1}
  if(!sheets[idx])throw Error('未选择有效工作表')
- let path=[...rel.getElementsByTagName('Relationship')].find(x=>x.getAttribute('Id')===sheets[idx].getAttribute('r:id')).getAttribute('Target')
+ let path=[...rel.getElementsByTagNameNS('*','Relationship')].find(x=>x.getAttribute('Id')===(sheets[idx].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheets[idx].getAttribute('r:id')))?.getAttribute('Target')
+ if(!path)throw Error('找不到工作表，请另存为 XLSX 或 CSV')
  let sheet=await xml(path.startsWith('/')?path.slice(1):'xl/'+path)
- let strings=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagName('si')].map(e=>e.textContent):[]
- return [...sheet.getElementsByTagName('row')].map(r=>{
+ let strings=files.has('xl/sharedStrings.xml')?[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(e=>e.textContent):[]
+ return [...sheet.getElementsByTagNameNS('*','row')].map(r=>{
   let out=[]
-  for(let c of r.getElementsByTagName('c')){
+  for(let c of r.getElementsByTagNameNS('*','c')){
    let col=0;for(let ch of c.getAttribute('r').match(/[A-Z]+/)[0])col=col*26+ch.charCodeAt()-64
-   let t=c.getAttribute('t'),v=c.querySelector('v')?.textContent??''
+   let t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0]?.textContent??''
    out[col-1]=t==='s'?strings[+v]:t==='inlineStr'?c.textContent:t==='e'?'':v
   }
   return out

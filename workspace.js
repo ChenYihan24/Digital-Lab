@@ -32,7 +32,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.3.1 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.4.0 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -134,11 +134,16 @@ function backup(){
 function shareDesign(b){
  const p={...validProfile(b.profile),name:'共享模板',question:'请填写自己的研究问题',count:''}
  let dlg=$('preview')
- dlg.innerHTML='<h2>核对共享模板</h2><p>已去掉原项目名、问题、样本行数、数据、附件和笔记。以下字段及因素水平可能包含研究信息，请核对后再发送。</p><pre>'+esc(JSON.stringify(p,null,2))+'</pre>'+row(button('取消',"$('preview').close()")+button('下载模板','exportDesign()',true))
+ const fields=layout(p).head.map(esc).join('、')
+ dlg.innerHTML='<h2>核对共享模板</h2>'+note('只分享实验设计。已移除原项目名称、问题、样本行数、数据、附件和笔记。')+
+ '<h3>'+esc(modes[p.mode])+'</h3><p>保留字段　'+fields+'</p>'+
+ (p.mode==='plan'?'<h3>因素水平</h3><pre>'+esc(p.levels)+'</pre>':'')+
+ '<p>请先核对字段、因素水平和配置中是否含有敏感信息。</p><details><summary>查看完整配置</summary><pre id="sharedConfig">'+esc(JSON.stringify(p,null,2))+'</pre></details>'+
+ row(button('取消',"$('preview').close()")+button('下载模板','exportDesign()',true))
  dlg.showModal()
 }
 function exportDesign(){
- saveFile('DigitalLab.template.json',JSON.stringify({format:'DL3-template',profile:JSON.parse($('preview').querySelector('pre').textContent)}));$('preview').close()
+ saveFile('DigitalLab.template.json',JSON.stringify({format:'DL3-template',profile:JSON.parse($('sharedConfig').textContent)}));$('preview').close()
 }
 function validProfile(p){
  if(!p||typeof p.mode!=='string'||typeof p.kind!=='string'||!Object.prototype.hasOwnProperty.call(modes,p.mode)||!Object.prototype.hasOwnProperty.call(kinds,p.kind))throw Error('项目类型不支持')
@@ -146,7 +151,12 @@ function validProfile(p){
  for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping']){
   if(p[k]!==undefined){if(typeof p[k]!=='string')throw Error('配置损坏');out[k]=p[k]}
  }
- if(out.schema){let cols=JSON.parse(out.schema);const roles=JSON.parse(out.mapping);if(!Array.isArray(roles)||roles.length!==cols.length||roles.some(v=>!['id','subject','group','time','measure','-'].includes(v)))throw Error('字段映射错误');if(!Array.isArray(cols)||cols.some(c=>typeof c!=='string')||cols.length>80)throw Error('字段格式错误')}
+ if(out.schema){
+  const cols=JSON.parse(out.schema),mapped=JSON.parse(out.mapping)
+  if(!Array.isArray(cols)||cols.some(c=>typeof c!=='string')||cols.length>80)throw Error('字段格式错误')
+  const valid=out.mode==='train'?['id','g','x','y','-']:['id','subject','group','time','measure','-']
+  if(!Array.isArray(mapped)||mapped.length!==cols.length||mapped.some(v=>!valid.includes(v)))throw Error('字段映射错误')
+ }
  layout(out);return out
 }
 function validateBackup(x){

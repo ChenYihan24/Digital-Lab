@@ -18,7 +18,7 @@ function analyse(head,data,map,order=''){
   for(let j of metrics)if(r[j]!==''&&!Number.isFinite(+r[j]))throw Error('请检查第 '+(i+1)+' 行「'+head[j]+'」的数字格式')
   bin.points.get(t).set(s,r)
  })
- const levels=[...times].sort(compare),series=[],summary=[],diff=[]
+ const levels=[...times].sort(compare),series=[],summary=[],diff=[],missing=[]
  if(bins.size*levels.length*metrics.length>20000)throw Error("分层过多，请减少指标或检查时间列")
  const stats=a=>{
   let n=a.length,m=a.reduce((s,v)=>s+v,0)/n,b=[...a].sort((x,y)=>x-y)
@@ -35,6 +35,14 @@ function analyse(head,data,map,order=''){
     let [n,m,sd,med]=stats([...points.values()])
     const name=[bin.name,t].filter(Boolean).join(' · ')||'全部'
     summary.push([name,head[j],n,paired?people.size-n:obs.size-n,m,sd,med])
+    if(paired&&n<people.size){
+     const ids=[]
+     for(const s of people)if(!points.has(s)){
+      ids.push(s)
+      if(ids.length===8)break
+     }
+     missing.push({name,metric:head[j],count:people.size-n,ids})
+    }
     series.push({j,name,bin:bin.name,t,points,m,sd})
     if(!first)first=points
     else{
@@ -44,7 +52,7 @@ function analyse(head,data,map,order=''){
    }
   }
  }
- return {paired,levels,series,summary,diff,metrics}
+ return {paired,levels,series,summary,diff,metrics,missing}
 }
 const palette=['#087d73','#416ab3','#bc632b','#8259a9','#538341','#ba4566']
 function plotSVG(series,opts,paired){
@@ -126,8 +134,14 @@ function statsPage(){
   const ignored=h.filter((v,j)=>roles[j]==='-'&&/浓度|时间|剂量|dose|time|batch|批次|供体|条件/i.test(v)&&new Set(rows.map(r=>r[j])).size>1)
   return (ignored.length?note('以下列包含多个取值且未分层，请确认是否可以合并。'+esc(ignored.join('、')),true):'')+
   (col('id')<0&&!a.paired?note('未指定编号，n 按行计。请先确认没有技术重复。',true):'')+
-  chartArea(a)+card('按条件汇总',table(t[0],t.slice(1,1+a.summary.length).map(r=>r.map(esc)))+
+  chartArea(a)+card('按条件汇总',missingNotice(a)+table(t[0],t.slice(1,1+a.summary.length).map(r=>r.map(esc)))+
   (a.paired?note('参照条件为 '+esc(a.levels[0])+'。按各组所有个体计算缺失，每次比较只保留两端均有值的个体。不同组别之间不连线。')+table(t[a.summary.length+2],t.slice(a.summary.length+3).map(r=>r.map(esc))):'')+
   note('仅作描述性比较，不推断统计显著性。')+row(button('下载统计 CSV','saveFile(project+\'.csv\',csv(statsTables(analyse(h,rows,roles,current().chart.order))))',true)+link('修改字段',3)+link('检索历史与建议',6)))
  }catch(e){return card('检查数据',note(esc(e.message),true)+link('修改字段',3))}
+}
+function missingNotice(a){
+ if(!a.missing.length)return ''
+ const lines=a.missing.slice(0,5).map(m=>esc(m.name)+' · '+esc(m.metric)+'　缺少读数：'+m.ids.map(esc).join('、')+(m.count>m.ids.length?' 等 '+m.count+' 个个体':''))
+ if(a.missing.length>5)lines.push('还有 '+(a.missing.length-5)+' 项，请对照下表和原始文件。')
+ return note('<strong>请核对未配对记录</strong><br>'+lines.join('<br>')+'<br>缺失值不按零处理，其他时间点的有效读数仍参与各自的汇总。',true)
 }

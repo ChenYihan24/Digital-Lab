@@ -14,6 +14,7 @@ const suite=async function(){
  ok(map.join()==='id,group,group,subject,time,measure','mapping')
  const m=analyse(head,data,map)
  ok(m.diff[0][3]===1&&m.diff[0][4]===1&&m.diff[0][5]===10&&m.summary.length===4,'paired')
+ ok(m.missing[0].ids.join()==='s2'&&m.missing[0].name.includes('D2'),'identify missing observation')
  ok(analyse(head,data,map,'D2,D1').diff[0][5]===-10,'reference')
  let rejected=false
  try{analyse(head,[...data,data[0]],map)}catch{rejected=true}
@@ -44,6 +45,26 @@ const suite=async function(){
  newBook({...profile,name:'copy'});ok(!rows.length&&!current().files.length&&!current().finding,'isolation')
  enter(old,0);old.rounds.push({...fresh(),label:'Second'});enter(old,1);ok(!rows.length,'new round')
  enter(old,0);ok(rows.length===4&&current().finding==='hidden','restore round')
+ startPractice();verify()
+ ok(pending.data.length===61&&pending.goal==='train','practice preview')
+ $('quickName').value='模拟活率'
+ await acceptSheet();verify()
+ ok(profile.mode==='train'&&roles.join()==='id,g,-,x,y','direct training')
+ ok(templateRows(profile).length===1&&templateRows(profile)[0].join()===h.join(),'blank training schema')
+ confirmed=true
+ const checkPractice=check()
+ ok(!checkPractice.issues.length&&checkPractice.groups===5,'grouped practice')
+ result=validate(checkPractice.data,false)
+ ok(fmt(result.value)===1.746&&fmt(result.predict([2.5]))===92.235,'reproducible validation')
+ pack()
+ const loaded=validateBackup(JSON.parse(JSON.stringify({format:'DL3',profile,rounds:book.rounds,active:0})))
+ ok(loaded.rounds[0].rows.length===60&&loaded.profile.mapping===JSON.stringify(roles),'training backup')
+ shareDesign(book)
+ ok(!$('preview').innerHTML.includes('S001')&&!$('preview').innerHTML.includes('cmF3'),'example template privacy')
+ $('preview').close()
+ ok(trainingMap(['独立样本编号','批次','其他编号','读数','时间']).join()==='id,g,-,-,-','no unknown targets')
+ edit(3,'-');ok(!confirmed&&!result&&mappingHint().includes('待指定'),'role change clears validation')
+ ok(!book.profile.mapping.includes('"x"'),'role change updates template')
  await writing
 }
 if(process.argv[2]==='browser'){
@@ -51,5 +72,5 @@ if(process.argv[2]==='browser'){
  fs.writeFileSync('qa-local.html',html.replace('digital-lab-v3','digital-lab-qa-'+Date.now()).replace(/initLab\(\)\s*<\/script>/,()=>script+'\n</script>'))
 }else{
  const nodes={},ctx={console,Blob,structuredClone,crypto,clearTimeout,setTimeout,window:{scrollTo(){},addEventListener(){}},document:{getElementById(k){return nodes[k]??={showModal(){},close(){}}}},FileReader:class{readAsDataURL(){this.result='data:;base64,cmF3';this.onload()}}}
- vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.3 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})
+ vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.4 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})
 }

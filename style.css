@@ -39,3 +39,31 @@ dialog[open]{position:fixed;inset:0;z-index:10;margin:auto;max-height:85vh;overf
  #msg{bottom:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:12}
 }
 @media print{#wechat{display:none!important}}
+.route{background:white;border:1px solid #dce6ec;border-radius:12px;padding:16px 21px;margin:0 0 20px}
+.route ol{list-style:none;display:flex;align-items:center;gap:16px;padding:0;margin:0}
+.route li{display:flex;align-items:center;gap:8px;color:#536e80;font-size:15px}
+.route li:not(:last-child){flex:1}
+.route li:not(:last-child)::after{content:'';height:1px;background:#d7e4e9;flex:1;margin-left:8px}
+.route li b{border-radius:50%;width:26px;line-height:26px;text-align:center;background:#edf3f6}
+.route li[aria-current]{color:#007368;font-weight:bold}
+.route li[aria-current] b{background:#00786a;color:white}
+.route>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#385b70;margin-top:13px;border-top:1px solid #edf2f4;padding-top:12px}
+.route button{padding:5px 13px}
+.setup label{display:grid;gap:5px;min-width:0}
+.setup select,.setup input{width:100%}
+.replaceSheet{margin:0 0 14px}
+.replaceSheet summary{cursor:pointer;color:#14695d}
+.trainTip{color:#446177}
+#roleTable select{min-width:146px}
+#roleTable input{min-width:90px}
+.hero .row{max-width:85%}
+@media(max-width:760px){
+ .route{padding:14px;margin-bottom:12px}
+ .route ol{gap:5px}
+ .route li,.route li:not(:last-child){flex:1;flex-direction:column;text-align:center;gap:5px;font-size:12px}
+ .route li:not(:last-child)::after{display:none}
+ .route>div{font-size:14px}
+ .hero .row{max-width:100%}
+ .setup{grid-template-columns:1fr}
+}
+@media print{.route,.replaceSheet{display:none!important}}

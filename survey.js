@@ -58,7 +58,7 @@ function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>已有数据可直接导入。准备新实验时，选择下方目标生成记录表或首轮方案。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1)+button('体验示例','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
+ let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>已有表格可直接统计或训练模型。还没有数据？从下方选择实验目的。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
  return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('数据只在当前浏览器内处理。图像和流式项目使用已提取的特征或门控统计表。')
 }
 function profileChoice(){stage=-1;go(0)}
@@ -87,12 +87,12 @@ function guidedView(i){
  if(i===1)return hub()
  if(i===0&&(stage||!profile&&!rows.length))return landing()
  if(i===6)return null
- if(i===3&&book)return dropZone(false)+(rows.length?(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
+ if(i===3&&book)return (rows.length&&!pending?'<details class="replaceSheet"><summary>更换本轮表格</summary>'+dropZone(false)+'</details>':dropZone(false))+(rows.length&&!pending?(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
  if(i===3&&!profile&&!rows.length)return dropZone(true)
  if(!profile&&!rows.length)return card('从研究目的开始',link('填写项目问卷 →',0,true)+link('已有项目',1))
  if(!profile)return i===2?card('示例项目',button('为我的研究定制模板','profileChoice()',true)):null
  if(i===2||i===5&&profile.mode==='plan')return review(profile)+row(link('查看实验时间线',0)+button('复制为空白项目','cloneProject(book)'))
- if(i===0)return card(esc(project),'<small>'+modes[profile.mode]+'　 /　'+kinds[profile.kind]+'</small><p>'+esc(profile.question)+'</p>'+row(link('查看模板',2)+link('导入表格',3,true)+(rows.length?link('分析 '+rows.length+' 条记录',4):'')+button('新建项目','profileChoice()')))+timeline()+
+ if(i===0)return card(esc(project),'<small>'+modes[profile.mode]+'　 /　'+kinds[profile.kind]+'</small><p>'+esc(profile.question)+'</p>'+row(link('查看模板',2)+link('导入表格',3,true)+(rows.length?(profile.mode==='train'&&!confirmed&&!result?'':link('分析 '+rows.length+' 条记录',4)):'')+button('新建项目','profileChoice()')))+timeline()+
  (rows.length?card('数据预览 · '+esc(source),table(h.map(esc),rows.slice(0,5).map(r=>r.map(esc)))):note(tips(profile)))
  if(i===5&&profile.mode==='stats')return card('当前任务为描述性分析',link('查看汇总',4)+button('规划新实验','start(\'plan\')',true))
  if(profile.mode!=='train'&&(i===4||i===7))return rows.length?statsPage():card('尚未录入测量值',link('下载模板',2)+link('导入数据',3,true))

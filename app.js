@@ -43,11 +43,11 @@ function check(){
  if(y>=0&&x.some(j=>rows.every(r=>r[j]===r[y]||+r[j]===+r[y])))issues.push('输入与目标相同，存在数据泄漏')
  return {issues,data,groups,nid,levels}
 }
-function edit(i,v){if(['id','g','y','subject','time'].includes(v))roles=roles.map(r=>r===v?'-':r);roles[i]=v;if(profile?.schema===JSON.stringify(h))profile.mapping=JSON.stringify(roles);confirmed=false;invalidate();persist();go(3)}
+function edit(i,v){if(['id','g','y','subject','time'].includes(v))roles=roles.map(r=>r===v?'-':r);roles[i]=v;if(profile?.schema===JSON.stringify(h))profile.mapping=JSON.stringify(roles);confirmed=false;invalidate();persist();refreshRoles()}
 function mapView(){
- return card('02　确认字段与单位',table(['列名','示例','用途','单位或类型'],h.map((v,i)=>[esc(v),esc(rows[0][i]),'<select onchange="edit('+i+',this.value)">'+['-','id','g','x','y'].map((k,j)=>'<option value="'+k+'" '+(roles[i]===k?'selected':'')+'>'+['忽略','独立实验编号','验证分组','输入 X','目标 Y'][j]+'</option>').join('')+'</select>','<input aria-label="单位" value="'+esc(units[i])+'" onchange="units['+i+']=this.value;invalidate();confirmed=false;persist();go(3)">']))+task()+confirmBox()+link('检查数据质量 →',4,true))
+ return card('确认字段与单位','<div id="mappingHint">'+mappingHint()+'</div><div class="scroll" id="roleTable">'+table(['列名','示例','用途','单位或类型'],h.map((v,i)=>[esc(v),esc(rows[0][i]),'<select onchange="edit('+i+',this.value)">'+['-','id','g','x','y'].map((k,j)=>'<option value="'+k+'" '+(roles[i]===k?'selected':'')+'>'+['忽略','独立实验编号','验证分组','输入 X','目标 Y'][j]+'</option>').join('')+'</select>','<input aria-label="单位" value="'+esc(units[i])+'" onchange="units['+i+']=this.value;invalidate();confirmed=false;persist();refreshRoles()">']))+'</div>'+task()+confirmBox()+link('检查数据质量 →',4,true))
 }
-function confirmBox(){return '<label><input type="checkbox" '+(confirmed?'checked':'')+' onchange="confirmed=this.checked;invalidate();go(page)"> 每行对应一次独立实验，输入在预测前已知，已核对单位和分组</label>'}
+function confirmBox(){return '<label><input type="checkbox" '+(confirmed?'checked':'')+' onchange="confirmed=this.checked;invalidate();if(page!==3)go(page)"> 每行对应一次独立实验，输入在预测前已知，已核对单位和分组</label>'}
 function task(){return '<label>任务类型　<select onchange="changeTask(this.value)"><option value="0">回归 · 预测数值</option><option value="1" '+(cls?'selected':'')+'>分类 · 预测类别</option></select></label>'}
 function changeTask(v){
  cls=v==='1';confirmed=false;limit='';invalidate()
@@ -90,7 +90,7 @@ function predict(){
  let x=xs().map(i=>$('x'+i).value)
  if(x.some(s=>s===''||!Number.isFinite(+s)))return toast('请填写所有数值')
  if(xs().some((j,i)=>+x[i]<bounds(j)[0]||+x[i]>bounds(j)[1])){$('out').innerHTML=note('超出训练数据的单变量范围，暂停预测。',true);return}
- let value=result.predict(x.map(Number));$('out').innerHTML=note('试算结果　'+esc(h[col('y')])+'　<b>'+esc(cls?value:fmt(value))+'</b>')+button('审核后下载候选条件','candidate()',true)
+ let value=result.predict(x.map(Number));$('out').innerHTML=note('试算结果　'+esc(h[col('y')])+'　<b>'+esc(cls?value:fmt(value))+'</b>')+button('下载候选条件（待验证）','candidate()',true)
 }
 function candidate(){if(!$('out').querySelector('b'))return;saveFile('candidate.csv',csv([xs().map(j=>h[j]).concat('预测值 · 待验证'),xs().map(j=>$('x'+j).value).concat($('out').querySelector('b').innerText)]))}
 
@@ -105,8 +105,8 @@ function view(i){
  if(i===3)return mapView()+button('保存为独立项目','saveDemo()')
  if(i===6)return searchBox()+card('科研方法速查',[['该记录多少组数据？','先区分独立实验、批次与技术重复。没有通用的样本量保证，多拍图片无法替代新的独立实验。'],['分类还是回归？','预测成功与否选分类，预测直径等数值选回归。没有标签的数据可先预览，当前版本不做聚类。'],['随机森林适用吗？','可探索数值因素之间的非线性关系。先和简单基准比较，观察不同批次间误差。预测贡献不能证明因果作用。'],['如何验证新批次？','将同一批次留在同一折。每个组只验证一次，无批次时按独立编号划分。分类各折的召回率只计该折出现的类别。'],['如何读报告？','回归的平均绝对误差越低越好，分类平衡准确率为各类别召回率均值，越高越好。总体指标基于合并的折外预测。']].map(([a,b])=>'<details open><summary>'+a+'</summary><p>'+b+'</p></details>').join(''))
  if(!rows.length)return empty
- if(i===4)return dataInfo+card('数据质控　/　'+esc(source),status+(col('g')<0?note('未设置批次，将按独立编号验证，无法评估跨批次表现。',true):'')+confirmBox()+link('修改字段',3))+(!q.issues.length?card('随机森林 · '+(cls?'分类':'回归'),'<p>目标　'+esc(h[col('y')])+'　 /　40 棵树，最多 5 折，按组划分。与训练折的'+(cls?'多数类别':'平均值')+'比较。</p><label>预先设置'+metric()+(cls?'下限（0–1）':'上限')+'　<input type="number" id="limit" step="any" value="'+esc(limit)+'" oninput="limit=this.value;invalidate();persist();document.getElementById(\'performance\')?.remove()"></label><button id="run" class="pri" onclick="train()">训练并验证</button>')+performance():'')
- if(i===5)return !passed()?card('新条件试算',note('请先完成训练，且验证表现达到预设标准并优于基准。',true)+link('智能分析',4)):card('输入候选条件',xs().map(j=>'<label>'+esc(h[j])+'　'+bounds(j).join(' – ')+'　<input id="x'+j+'" type="number" step="any" oninput="document.getElementById(\'out\').innerHTML=\'\'" value="'+esc(rows[0][j])+'"></label>').join('')+button('预测','predict()',true)+'<div id="out"></div>'+note('仅检查各变量范围。新组合仍可能远离已有样本，需人工审核。此处仅用于试算。'))
+ if(i===4)return dataInfo+card('数据质控　/　'+esc(source),status+(col('g')<0?note('未设置批次，将按独立编号验证，无法评估跨批次表现。',true):'')+confirmBox()+link('修改字段',3))+(!q.issues.length?card('随机森林 · '+(cls?'分类':'回归'),'<p>目标　'+esc(h[col('y')])+'　 /　40 棵树，最多 5 折，按组划分。与训练折的'+(cls?'多数类别':'平均值')+'比较。</p><p class="trainTip">'+(cls?'平衡准确率越高越好。':'平均绝对误差（MAE）越低越好。'+(/活率/.test(h[col('y')])?'若活率按 0–100 记录，上限 3 表示允许平均误差为 3 个百分点。':'请按目标指标的单位填写可接受的误差。'))+'</p><label>预先设置'+metric()+(cls?'下限（0–1）':'上限')+'　<input type="number" id="limit" step="any" value="'+esc(limit)+'" oninput="limit=this.value;invalidate();persist();document.getElementById(\'performance\')?.remove()"></label><button id="run" class="pri" onclick="train()">训练并验证</button>')+performance():'')
+ if(i===5)return !passed()?card('新条件试算',note('请先完成训练，且验证表现达到预设标准并优于基准。',true)+link('智能分析',4)):card('输入候选条件',xs().map(j=>'<label>'+esc(h[j])+'　'+bounds(j).join(' – ')+'　<input id="x'+j+'" type="number" step="any" oninput="document.getElementById(\'out\').innerHTML=\'\'" value="'+esc(rows[0][j])+'"></label>').join('')+button('预测','predict()',true)+'<div id="out"></div>'+note('仅检查各变量范围。新组合仍可能远离已有样本，请自行核对。试算结果不代表实测值。'))
  return card(esc(project)+' · '+esc(source),dataInfo+'<p>输入　'+xs().map(j=>esc(h[j])).join('、')+'<br>目标　'+esc(h[col('y')])+'<br>分组　'+esc(h[col('g')]||'按编号')+'</p>'+status+button('打印或另存为 PDF','window.print()'))+(result?performance():note('暂无模型结果。')+link('进入智能分析',4))
 }
 function go(i){
@@ -115,7 +115,7 @@ function go(i){
  if(i!==0){stage=0;draft=null}
  page=i;$('menu').innerHTML=names.map((n,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')"><i>0'+(j+1)+'</i>'+n+'</button>').join('')
  $('project').textContent=project+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
- $('content').innerHTML=(i?'<h1>'+names[i]+'</h1><p>'+esc(source)+'</p>':'')+view(i);window.scrollTo(0,0)
+ $('content').innerHTML=stepGuide(i)+(i?'<h1>'+names[i]+'</h1>'+(source&&i!==1&&i!==6?'<p>'+esc(source)+'</p>':''):'')+view(i);window.scrollTo(0,0)
 }
 function saveDemo(){
  let p={...initial('train','material'),name:project,question:'示例数据分析',unit:'制备',features:h.slice(2,5).join(','),outputs:h[col('y')]||h[5],target:cls?'cls':'reg'}

@@ -70,12 +70,16 @@ function combinations(p){
 function layout(p){
  const plan=p.mode==='plan'?combinations(p):null
  const output=splitFields(p.outputs),meta=splitFields(p.context).filter(v=>v!==p.batch&&v!==p.unit+'编号'),features=splitFields(p.features)
+ if(p.schema&&['stats','train'].includes(p.mode)){
+  const head=JSON.parse(p.schema)
+  if(!Array.isArray(head)||!head.length||head.length>80||head.some(v=>typeof v!=='string'||!v.trim()||/^[=+@-]/.test(v))||new Set(head).size!==head.length)throw Error('请检查表头，列名须唯一且不以公式符开头')
+  return {head,plan:null,output,count:0,features,meta}
+ }
  if(!p.unit.trim()||!p.batch.trim()||!output.length)throw Error('请填写实验单位、分组编号列和结果指标')
  if(p.mode==='train'&&(features.length<1||features.length>15||output.length!==1))throw Error('训练任务需要 1–15 个输入和一个目标')
  if(p.mode==='stats'&&!p.group.trim())throw Error('请填写组别列名')
  let head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
- if(p.mode==='stats'&&p.schema)head=JSON.parse(p.schema)
- else if(['paired','long'].includes(p.structure))for(const v of [p.subject,p.axis])if(v&&!head.includes(v))head.push(v)
+ if(['paired','long'].includes(p.structure))for(const v of [p.subject,p.axis])if(v&&!head.includes(v))head.push(v)
  if(head.length>80||new Set(head).size!==head.length||head.some(x=>/^[=+@-]/.test(x)))throw Error('列名须唯一且不以公式符开头，最多 80 列。请检查是否重复填写同一字段')
  const count=p.schema?0:plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
  if(p.rounds)integer(p.rounds,5000,'实验轮次')

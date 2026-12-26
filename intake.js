@@ -1,6 +1,7 @@
 function directStart(){pending=null;stage=5;go(0)}
 function dropZone(direct){
- return card(direct?'从已有表格开始':'导入本轮结果','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();readSheet(event.dataTransfer.files[0],'+direct+')"><strong>拖入 Excel 或选择本地表格</strong><p>XLSX、CSV、TSV · 8 MB 以内 · 请先将公式转成值</p><input type="file" accept=".csv,.tsv,.xlsx" onchange="readSheet(this.files[0],'+direct+');this.value=\'\'"></div>'+(pending&&pending.direct===direct?sheetPreview():''))
+ if(pending&&pending.direct===direct)return card('核对导入表格',sheetPreview())
+ return card(direct?'从已有表格开始':'导入本轮结果','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();readSheet(event.dataTransfer.files[0],'+direct+')"><strong>拖入 Excel 或选择本地表格</strong><p>XLSX、CSV、TSV · 8 MB 以内 · 请先将公式转成值</p><input type="file" accept=".csv,.tsv,.xlsx" onchange="readSheet(this.files[0],'+direct+');this.value=\'\'"></div>'+(direct?row(button('返回工作台','stage=0;go(0)')+button('用模拟数据跟练','startPractice()')):''))
 }
 function guessHeader(a){
  let best=-Infinity,at=0
@@ -16,7 +17,7 @@ function infer(head,data){
  let used=new Set()
  return head.map((v,j)=>{
   const a=data.map(r=>r[j]).filter(Boolean),numeric=a.length&&a.every(x=>Number.isFinite(+x))
-  let role=/^(id|sample[ _-]?id|样品编号|样本编号|编号|实验编号|样本id|样本号|sample|制备编号)$/i.test(v)?'id':
+  let role=/^(id|sample[ _-]?id|独立样本编号|样品编号|样本编号|编号|实验编号|样本id|样本号|sample|制备编号)$/i.test(v)?'id':
    /供体|配对|个体|受试|donor|subject|pair/i.test(v)?'subject':
    /时间|天数|time|day|时点/i.test(v)?'time':
    /浓度|剂量|dose|concentration|温度|药物|处理|组别|组名|分组|group|treatment|条件|condition|^组$/i.test(v)?'group':
@@ -39,8 +40,7 @@ async function readSheet(f,direct){
 function sheetPreview(){
  let {data,at,name,direct}=pending
  let options=data.slice(0,100).map((r,i)=>'<option value="'+i+'" '+(i===at?'selected':'')+'>'+(i+1)+' · '+esc(r.slice(0,4).join(' / ').slice(0,70))+'</option>').join('')
- return '<h3>'+esc(name)+'</h3><label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
- (direct?'<label>项目名称 <input id="quickName" value="'+esc(name.replace(/\.[^.]+$/,''))+'"></label>':'')+
+ return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
  note('按原始数值读取。Excel 百分比可能显示为小数，请核对单位和编号。确认后保留原表附件。')+
  row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
 }
@@ -54,7 +54,10 @@ async function acceptSheet(){
   if(pending!==p||r!==current())return
   if(p.direct){
    let q={...initial('stats','other'),name,question:'比较不同条件下的测量结果',schema:JSON.stringify(head),mapping:JSON.stringify(mapping),outputs:head.filter((_,i)=>mapping[i]==='measure').join(',')||'测量值'}
-   newBook(q)
+   if(p.goal==='train'){
+    q.mode='train';q.question='现有特征能否预测目标指标？';q.features='';q.outputs='';q.mapping=JSON.stringify(trainingMap(head))
+   }
+   layout(q);newBook(q)
   }
   const previous=book.rounds.slice(0,book.active).reverse().find(r=>JSON.stringify(r.h)===JSON.stringify(head))
   loadData([head,...data],p.name)
@@ -69,8 +72,9 @@ async function acceptSheet(){
    }
    if(profile.mode==='plan'||profile.group==='组合编号')roles=roles.map((v,i)=>v==='group'&&h[i]!=='组合编号'?'-':v)
   }
+  if(profile.mode==='train'&&profile.schema===JSON.stringify(h))roles=JSON.parse(profile.mapping)
   if(previous){roles=[...previous.roles];units=[...previous.units]}
-  if(profile.mode==='stats'&&profile.schema===JSON.stringify(h))profile.mapping=JSON.stringify(roles)
+  if(profile.schema===JSON.stringify(h))profile.mapping=JSON.stringify(roles)
   current().files.push({name:p.name,sample:'',data:raw});current().chart={}
   pending=null;persist();go(3);toast('已读取，请核对字段后分析')
  }catch(e){toast(e.message)}
@@ -94,7 +98,7 @@ function roleOptions(i){
 }
 function mappingView(){
  return card('确认字段用途',note('可同时选多个分组因素，如药物和剂量。配对或纵向数据需同时指定个体和条件列。无记录编号时将按行计数，请先合并技术重复。')+
- table(['字段','示例','用途','单位'],h.map((v,i)=>[esc(v),esc(rows[0][i]),roleOptions(i),'<input value="'+esc(units[i])+'" onchange="units['+i+']=this.value;persist()">']))+
+ '<div class="scroll" id="roleTable">'+table(['字段','示例','用途','单位'],h.map((v,i)=>[esc(v),esc(rows[0][i]),roleOptions(i),'<input value="'+esc(units[i])+'" onchange="units['+i+']=this.value;persist()">']))+'</div>'+
  row(link('统计与绘图 →',4,true)+button('将当前字段保存为项目模板','saveMapping()')))
 }
 function saveMapping(){
