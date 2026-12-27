@@ -111,7 +111,48 @@ button:disabled{opacity:.6;cursor:wait}
  .askLab .altActions{gap:6px}
  .exampleList span{width:100%}
 }
-</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.5.1</span></div></nav><main><header><span id="crumb"></span><small id="saveState"></small><button onclick="go(1)" id="project"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
+@media screen{
+body{background:#f4f7f8;font-family:system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;caret-color:#007568}
+::selection{background:#aeeedd;color:#10283b}
+:focus-visible{outline:3px solid #009b87;outline-offset:3px}
+nav :focus-visible,.desk :focus-visible{outline-color:#87f4dc}
+button:disabled{opacity:.6;cursor:not-allowed}
+#menu button{display:flex;align-items:center;gap:14px;font-size:15px;min-height:44px}
+#menu svg,.taskIcon{width:20px;height:20px;flex:none;color:#91babf}
+#menu .on svg{color:#72e6cc}#menu button:hover svg{color:inherit}
+#saveState{color:#526779;letter-spacing:0}#project{font-weight:600}
+#content{max-width:1370px}
+.card,.choices button{border-radius:10px;box-shadow:none}
+.choices strong{font-size:18px}.choices span{font-size:14px}
+.choices button:hover,.tasks button:hover{border-color:#158578;background:#f1fbf8}
+input::placeholder,textarea::placeholder{color:#617484;opacity:1}
+td,th{font-variant-numeric:tabular-nums}tbody tr:hover{background:#edf8f6}
+.desk{position:relative;background:#103849;color:#fff;isolation:isolate;overflow:hidden;border-radius:13px;padding:clamp(24px,3vw,46px)}
+.desk h1{font-size:clamp(26px,2.3vw,36px);letter-spacing:.01em}
+.desk p{color:#c6dfe4;margin:8px 0 24px}
+.desk button{padding:11px 20px;font-weight:600}
+.desk .pri{background:#87efd4;color:#103849;border-color:transparent}
+.desk .pri:hover{background:#baf7e7}
+.desk .art{position:absolute;right:0;top:0;width:42%;height:100%;z-index:-1}
+.home h2{margin:26px 0 12px;font-size:17px}
+.tasks{background:white;border:1px solid #d6e1e6;border-radius:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tasks button{border:1px solid transparent;display:grid;text-align:left;gap:7px;padding:22px;grid-template-columns:1fr auto;border-radius:10px}
+.tasks button+button{border-left-color:#dce6ea}
+.tasks strong{font-size:18px;grid-column:1/-1}.tasks span{grid-column:1/-1;color:#536b7c;font-size:14px;line-height:1.7}
+.taskIcon{width:26px;height:26px;color:#007869;margin-bottom:5px}
+.tasks b{color:#497584;font-size:18px}
+.libraryLine,.samples{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.libraryLine{margin:20px 0 8px}.libraryLine h2{margin:0}
+.home .plain{background:transparent;color:#006c60;border:0;padding:9px 5px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:transparent}
+.home .plain:hover{text-decoration-color:currentColor}
+.recent{display:flex;width:100%;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;text-align:left;overflow-wrap:anywhere}
+.recent span{flex:none;color:#526b79;font-size:13px}
+.samples{margin:22px 0 12px;padding:12px 0;border-top:1px solid #ccdce2;justify-content:flex-start;gap:18px}
+.home .privacy{font-size:13px;color:#516979}
+@media(min-width:951px){#menu button:nth-child(3),#menu button:nth-child(7){margin-top:24px}header{justify-content:flex-start}#saveState{margin-left:auto}}
+@media(max-width:950px){#menu button{gap:7px;flex:none}.desk .art{width:35%;opacity:.65}.tasks button{padding:16px}}
+@media(max-width:760px){.desk{padding:22px 18px}.desk .art{display:none}.desk p{font-size:14px;margin-bottom:18px}.desk .row{gap:8px}.desk button{padding:10px 6px;flex:1;font-size:14px;min-height:44px}.tasks{grid-template-columns:1fr}.tasks button{grid-template-columns:28px 1fr 16px;gap:2px 12px}.tasks strong,.tasks span{grid-column:2}.tasks strong{font-size:16px}.taskIcon,.tasks b{grid-row:1/3;align-self:center;margin:0}.tasks b{grid-column:3}.tasks button+button{border-color:transparent;border-top-color:#dce6ea}.samples{gap:8px}.samples strong{width:100%}.home h2{margin-top:18px}.libraryLine h2{margin:0}.recent{flex-wrap:wrap}#menu svg{width:17px}#menu button{padding:9px 12px}.home .plain{min-height:44px}}
+}</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.5.2</span></div></nav><main><header><span id="crumb"></span><small id="saveState"></small><button onclick="go(1)" id="project"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
 function forest(rows,cls,seed=42){
  const p=rows[0].x.length, rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  function leaf(a){
@@ -399,10 +440,17 @@ function followPlan(){
 }
 function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
+const iconPaths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M2 6V4h8l2 3h10v13H2z M2 10h20','M8 3h8 M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3 M8 14h8','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11','M3 20V4 M3 20h18 M6 15l5-6 4 3 6-8','M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2','M5 3h10l4 4v14H5z M9 11h6M9 15h6M15 3v5h4','M3 20h18 M6 16V9 M12 16V4 M18 16v-5']
+function labIcon(i){return '<svg aria-hidden="true" class="taskIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[i]+'"/></svg>'}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>用一句话生成项目问卷，或导入已有表格直接分析。</p>'+row(button('一句话建项目','openAssistant()',true)+button('直接导入 Excel','directStart()')+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
- return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('默认在本机处理。可选云端助手只在你确认后发送描述或列名。图像和流式项目请导入已提取的特征或统计表。')
+ const art='<svg class="art" aria-hidden="true" viewBox="0 0 400 240" fill="none">'+Array.from({length:31},(_,j)=>'<ellipse cx="'+(114+j*6)+'" cy="'+(137-1.2*j)+'" rx="59" ry="94" stroke="#74ead4" stroke-opacity="'+(.17+j*.016)+'" transform="rotate('+(j*5-55)+' '+(114+j*6)+' '+(137-1.2*j)+')"/>').join('')+'</svg>'
+ const recent=books.slice(0,3).map((b,i)=>'<button class="recent" onclick="enter(books['+i+'],undefined,0)"><strong>'+esc(b.profile.name)+'</strong><span>'+esc(modes[b.profile.mode])+' · '+b.rounds.length+' 轮　→</span></button>').join('')
+ const tasks=['stats','train','plan'].map((k,i)=>'<button onclick="start(\''+k+'\')">'+labIcon([8,4,2][i])+'<b aria-hidden="true">↗</b><strong>'+modes[k]+'</strong><span>'+actionText[k]+'</span></button>').join('')
+ return '<div class="home"><section class="desk">'+art+'<h1>开始一项研究</h1><p>描述实验生成项目问卷，或导入已有数据进行分析。</p>'+row(button('一句话建项目','openAssistant()',true)+button('直接导入 Excel','directStart()'))+'</section>'+
+ (recent?'<div class="libraryLine"><h2>继续实验</h2><button class="plain" onclick="go(1)">全部项目 →</button></div>'+recent:'')+
+ '<div class="libraryLine"><h2>按研究目的建项目</h2>'+(!recent?'<button class="plain" onclick="go(1)">打开项目或恢复备份 →</button>':'')+'</div><div class="tasks">'+tasks+'</div>'+
+ '<div class="samples"><strong>用示例数据练习</strong><button class="plain" onclick="startPractice()">活率预测跟练</button><button class="plain" onclick="example()">微球制备示例</button></div><p class="privacy">项目仅保存在当前浏览器，换设备前请备份。云端助手只在确认后发送描述或列名。图像与流式分析需先提取特征或统计表。</p></div>'
 }
 function profileChoice(){stage=-1;go(0)}
 function example(){
@@ -477,7 +525,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.5.1 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.2 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -1762,7 +1810,8 @@ function go(i){
  if(i!==page)pending=null
  if($('saveState'))$('saveState').textContent=saved
  if(i!==0){stage=0;draft=null}
- page=i;$('menu').innerHTML=names.map((n,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')"><i>0'+(j+1)+'</i>'+n+'</button>').join('')
+ page=i;$('menu').innerHTML=names.map((n,j)=>'<button '+(i===j?'class="on" aria-current="page"':'')+' onclick="go('+j+')">'+labIcon(j)+n+'</button>').join('')
+ if(innerWidth<=950)$('menu').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
  $('project').textContent=project+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
  $('content').innerHTML=stepGuide(i)+(i?'<h1>'+names[i]+'</h1>'+(source&&i!==1&&i!==6?'<p>'+esc(source)+'</p>':''):'')+view(i);window.scrollTo(0,0)
 }
