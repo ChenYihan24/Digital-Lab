@@ -1,0 +1,9 @@
+{
+  "name": "digital-lab",
+  "private": true,
+  "version": "0.5.2",
+  "scripts": {
+    "start": "node server.cjs",
+    "dev": "node server.cjs"
+  }
+}
