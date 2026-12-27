@@ -18,7 +18,7 @@ function questionnaire(){
  if(stage===6)return assistantPanel()
  if(stage===1)return card('02　主要数据来自哪里？','<p>'+modes[draft.mode]+'　 /　下一步可以自由修改预填字段。</p>'+chooseCards(kinds,kindText,'selectKind')+button('返回选择目的','stage=0;draft=null;go(0)'))
  if(stage===3)return review(draft,true)
- if(stage===5)return dropZone(true)+button('返回','stage=0;pending=null;go(0)')
+ if(stage===5)return dropZone(true)+(pending?button('返回工作台','stage=0;pending=null;go(0)'):'')
  let p=draft,isPlan=p.mode==='plan',train=p.mode==='train'
  return assistReview()+card((assistantDraft?.p===p?'项目问卷　':'03　')+modes[p.mode]+'　 /　'+kinds[p.kind],fieldGuide()+'<p>字段可直接修改。多项用逗号分隔，单位写在括号里。</p><div class="form">'+
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
@@ -57,10 +57,41 @@ function followPlan(){
 }
 function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
+const iconPaths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M2 6V4h8l2 3h10v13H2z M2 10h20','M8 3h8 M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3 M8 14h8','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11','M3 20V4 M3 20h18 M6 15l5-6 4 3 6-8','M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2','M5 3h10l4 4v14H5z M9 11h6M9 15h6M15 3v5h4','M3 20h18 M6 16V9 M12 16V4 M18 16v-5']
+function labIcon(i){return '<svg aria-hidden="true" class="taskIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[i]+'"/></svg>'}
+let studyNote=''
+function startFromNote(quick){
+ const raw=$('researchNote').value.trim()
+ if(quick&&!raw){$('researchNote').focus();toast('请写下研究问题，或先选择一个示例。');return}
+ studyNote=raw
+ openAssistant()
+ $('studyText').value=raw
+ if(quick)draftFromText()
+ else $('studyEngine').focus()
+}
+function fillNote(i){
+ const field=$('researchNote')
+ if(field.value.trim()&&!examples.some(e=>e[1]===field.value)&&!confirm('用示例替换当前描述？'))return
+ studyNote=field.value=examples[i][1]
+ field.focus()
+}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>用一句话生成项目问卷，或导入已有表格直接分析。</p>'+row(button('一句话建项目','openAssistant()',true)+button('直接导入 Excel','directStart()')+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
- return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('默认在本机处理。可选云端助手只在你确认后发送描述或列名。图像和流式项目请导入已提取的特征或统计表。')
+ const wells='<svg viewBox="0 0 240 110" aria-hidden="true" class="plate">'+Array.from({length:96},(_,j)=>{
+ const c=j%12,r=Math.floor(j/12),level=(c*7+r*3+r*c)%11
+ return '<circle cx="'+(10+c*20)+'" cy="'+(6+r*14)+'" r="4.7" stroke="#9fe6df" stroke-opacity=".48" fill="#71e4c8" fill-opacity="'+(level>7?.86:level>4?.35:.06)+'"/>'
+ }).join('')+'</svg>'
+ const recent=books.slice(0,3).map((b,i)=>'<button class="recent" onclick="enter(books['+i+'],undefined,0)"><strong>'+esc(b.profile.name)+'</strong><span>'+esc(modes[b.profile.mode])+' · '+b.rounds.length+' 轮　→</span></button>').join('')
+ const tasks=['stats','train','plan'].map((k,i)=>'<button onclick="start(\''+k+'\')">'+labIcon([8,4,2][i])+'<b aria-hidden="true">↗</b><strong>'+modes[k]+'</strong><span>'+['比较处理组，查看分布和缺失值。','按批次验证分类或回归模型。','选择因素水平，生成首轮实验表。'][i]+'</span></button>').join('')
+ return '<div class="home"><div class="topline"><h1>研究工作台</h1><button class="plain" onclick="go(1)">'+(recent?'全部项目（'+books.length+'）':'打开项目或恢复备份')+' →</button></div>'+
+ (recent?'<section class="resume"><h2>继续实验</h2>'+recent+'</section>':'')+
+ '<div class="launch"><section class="composer"><h2><label for="researchNote">一句话建项目</label></h2><p>写下研究问题，先生成问卷草稿，核对后再创建。</p>'+
+ '<textarea id="researchNote" rows="3" maxlength="1200" oninput="studyNote=this.value" placeholder="例如，比较 6 位供体在第 12 天和第 16 天的 EpCAM 阳性率。">'+esc(studyNote)+'</textarea>'+
+ '<div class="presets"><span>填入示例</span>'+examples.map(([name],i)=>button(name,'fillNote('+i+')')).join('')+'</div>'+
+ '<div class="runline"><button class="plain" onclick="startFromNote(false)">切换解析方式</button>'+button('生成问卷草稿 →','startFromNote(true)',true)+'</div></section>'+
+ '<section class="upload" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');const f=event.dataTransfer.files[0];if(f){directStart();readSheet(f,true)}">'+wells+'<h2>已有实验数据？</h2><p>拖入表格，或从本机选择文件</p><button onclick="$(\'homeFile\').click()">直接导入 Excel</button><input id="homeFile" type="file" hidden accept=".csv,.tsv,.xlsx" onchange="const f=this.files[0];if(f){directStart();readSheet(f,true)}"><span>XLSX、CSV、TSV · 最大 8 MB</span></section></div>'+
+ '<div class="libraryLine"><h2>手动建项目</h2><button class="plain" onclick="openAssistant()">项目助手 →</button></div><div class="tasks">'+tasks+'</div>'+
+ '<div class="samples"><strong>用模拟数据练习</strong><button class="plain" onclick="startPractice()">活率预测跟练</button><button class="plain" onclick="example()">微球制备示例</button></div><p class="privacy">默认离线解析。项目保存在当前浏览器，换设备或网址前请备份。云端助手仅在你确认后发送描述或列名。</p></div>'
 }
 function profileChoice(){stage=-1;go(0)}
 function example(){

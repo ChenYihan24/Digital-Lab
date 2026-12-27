@@ -1,7 +1,7 @@
 function directStart(){pending=null;stage=5;go(0)}
 function dropZone(direct){
  if(pending&&pending.direct===direct)return card('核对导入表格',sheetPreview())
- return card(direct?'从已有表格开始':'导入本轮结果','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();readSheet(event.dataTransfer.files[0],'+direct+')"><strong>拖入 Excel 或选择本地表格</strong><p>XLSX、CSV、TSV · 8 MB 以内 · 请先将公式转成值</p><input type="file" accept=".csv,.tsv,.xlsx" onchange="readSheet(this.files[0],'+direct+');this.value=\'\'"></div>'+(direct?row(button('返回工作台','stage=0;go(0)')+button('用模拟数据跟练','startPractice()')):''))
+ return card(direct?'从已有表格开始':'导入本轮结果','<div class="drop" ondragover="event.preventDefault()" ondrop="event.preventDefault();readSheet(event.dataTransfer.files[0],'+direct+')"><strong>拖入 Excel 或选择本地表格</strong><p>XLSX、CSV、TSV · 8 MB 以内 · 请先将公式转成值</p><input type="file" aria-label="选择实验数据表格" accept=".csv,.tsv,.xlsx" onchange="readSheet(this.files[0],'+direct+');this.value=\'\'"></div>'+(direct?row(button('返回工作台','stage=0;go(0)')+button('用模拟数据跟练','startPractice()')):''))
 }
 function guessHeader(a){
  let best=-Infinity,at=0

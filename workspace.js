@@ -32,7 +32,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.5.1 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.3 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -106,6 +106,7 @@ function enter(b,i=b.active,dest){
  go(dest??(rows.length?3:2))
 }
 function newBook(p,rounds=[{...fresh(),cls:p.target==='cls'}],i=0,dest){
+ studyNote=""
  const b={id:projectId(),profile:JSON.parse(JSON.stringify(p)),rounds,active:i,rev:0}
  books.unshift(b);enter(b,i,dest);persist()
 }

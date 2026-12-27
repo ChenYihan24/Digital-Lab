@@ -116,8 +116,9 @@ function go(i){
  if(i!==page)pending=null
  if($('saveState'))$('saveState').textContent=saved
  if(i!==0){stage=0;draft=null}
- page=i;$('menu').innerHTML=names.map((n,j)=>'<button class="'+(i===j?'on':'')+'" onclick="go('+j+')"><i>0'+(j+1)+'</i>'+n+'</button>').join('')
- $('project').textContent=project+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
+ page=i;$('menu').innerHTML=names.map((n,j)=>'<button '+(i===j?'class="on" aria-current="page"':'')+' onclick="'+(j===0?'stage=0;pending=null;':'')+'go('+j+')">'+labIcon(j)+n+'</button>').join('')
+ if(innerWidth<=950)$('menu').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
+ $('project').textContent=(book?project:'研究项目')+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
  $('content').innerHTML=stepGuide(i)+(i?'<h1>'+names[i]+'</h1>'+(source&&i!==1&&i!==6?'<p>'+esc(source)+'</p>':''):'')+view(i);window.scrollTo(0,0)
 }
 function saveDemo(){
