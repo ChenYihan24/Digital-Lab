@@ -27,6 +27,24 @@ const suite=function(){
  let novel=parseStudy(raw)
  mergeSuggestions(novel,{mode:'train',features:'黏度',outputs:'稳定性',batch:'虚构',count:999,unit:'<script>'},raw)
  assert.equal(novel.p.outputs,'稳定性');assert.equal(novel.p.batch,'批次');assert.equal(novel.p.count,'')
+ const example=examples[0][1]
+ for(const response of [{features:'浓度',outputs:'细胞活率'},{features:'葡萄糖浓度',outputs:'细胞活率',batch:'5批',subject:'每批6个浓度',axis:'每个浓度'}]){
+  const x=parseStudy(example)
+  mergeSuggestions(x,response,example)
+  assert.equal(x.p.batch,'批次');assert.equal(x.p.features,'葡萄糖浓度')
+  assert.equal(x.p.outputs,'细胞活率');assert.equal(x.p.subject,'')
+ }
+ assert.equal(localNames({models:[{name:'qwen3:1.7b'},{name:'qwen3:0.6b'},{name:'qwen3:8b',remote_host:'example'},{name:'qwen3:latest',remote_model:'large'},{name:'test-cloud'}]}).join(),'qwen3:0.6b,qwen3:1.7b')
+ assert.equal(webSize('web'),'0.6B');assert.equal(webSize('web17'),'1.7B')
+ assert.equal(taskSchema('help','').properties.explanation.type,'string')
+ const columnSchema=taskSchema('columns',JSON.stringify({task:'训练',columns:['编号','温度','评分']}))
+ assert.equal(columnSchema.properties.roles.minItems,3)
+ assert.equal(columnSchema.properties.roles.maxItems,3)
+ assert.ok(taskSchema('project','').required.includes('mode'))
+ const head=['独立样本编号','批次','实验轮次','葡萄糖浓度 (g/L)','细胞活率 (%)']
+ const fields={head,train:true,map:suggestTraining(head)}
+ assert.equal(checkedColumnProposal({roles:['id','g','-','x','y']},fields).join(),'id,g,-,x,y')
+ for(const roles of [['id','g','x','y','x'],['id','g','-','y','x'],['id','g','x','x','y']])assert.throws(()=>checkedColumnProposal({roles},fields),/冲突/)
  assert.throws(()=>checkedRoles({roles:['x','y','y']},true,3))
  assert.throws(()=>checkedRoles({roles:['x','y']},false,2))
  assert.throws(()=>parseModelReply('bad JSON'))

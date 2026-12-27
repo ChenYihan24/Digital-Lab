@@ -23,10 +23,21 @@ function mergeSuggestions(a,v,raw){
   // Ignore invented values, units and columns. Counts and repeats are never taken from the model.
   if(!fields.length||fields.some(s=>!compact(raw).includes(compact(s))||/^[+@-]/.test(s)))continue
   if(k==='features'||k==='outputs'){
-   if(p[k]&&getUnits(p[k]))continue
+   const known=splitFields(p[k])
+   if(known.some(s=>getUnits(s)||!fields.some(v=>compact(v).includes(compact(s)))))continue
    if(k==='outputs'&&p.mode==='train'&&fields.length!==1)continue
+   if(fields.some(v=>splitFields(p[k==='outputs'?'features':'outputs']).includes(v)))continue
    p[k]=fields.join(',')
-  }else if(fields.length===1&&(k==='batch'||p.mode==='stats'))p[k]=fields[0]
+  }else if(fields.length===1&&(k==='batch'||p.mode==='stats')){
+   const label=fields[0]
+   // Counts such as “5批” do not identify columns.
+   if(/^(?:每|同一|共|第|[零一二两三四五六七八九十\d])/.test(label))continue
+   if(k==='batch'&&!/(?:批次|批号|编号|供体|来源|batch|donor|id)$/i.test(label))continue
+   if(k!=='batch'&&p[k])continue
+   if(k==='subject'&&!/供体|个体|编号|受试|donor|subject|id/i.test(label))continue
+   if(k==='axis'&&!/时间|时点|条件|time|day/i.test(label))continue
+   if(![...splitFields(p.features),...splitFields(p.outputs),p.unit+'编号','实验轮次'].includes(label))p[k]=label
+  }
  }
  if(p.mode==='stats'&&p.subject&&p.axis){p.structure='paired';a.paired=true}
  if(p.mode==='stats'&&!p.group)p.group=p.features.split(',')[0]||''
@@ -43,6 +54,7 @@ async function draftFromText(){
   mergeSuggestions(a,v,raw)
   assistantSource=raw
   a.engine=$('studyEngine').selectedOptions[0].textContent
+  if($('studyEngine').value==='ollama')a.engine+=' · '+$('studyModel').value
   lastAssistant=a
   if(!a.p.mode){
    status.innerHTML='这次主要想做什么？'+row(Object.entries(modes).map(([k,n])=>button(n,"chooseGoal('"+k+"')")).join(''))
@@ -143,14 +155,26 @@ function checkedRoles(v,train,len){
  if(!Array.isArray(list)||list.length!==len||list.some(x=>!valid.includes(x))||single.some(k=>list.filter(v=>v===k).length>1))throw Error('模型返回的列数或用途冲突，已保留规则建议。')
  return list
 }
+function checkedColumnProposal(v,{head,train,map}){
+ const list=checkedRoles(v,train,head.length)
+ const conflict=head.findIndex((name,i)=>{
+  const role=list[i],known=map[i]
+  if(known===role)return false
+  if(/轮次|备注|文件名|filename|^round$/i.test(name))return role!=='-'
+  if(train)return known!=='-'||columnRole(name)!=='-'||(/编号|序号|日期|预测|拟合|估计|重复|predicted|calculated/i.test(name)&&['x','y'].includes(role))
+  return ['id','subject','time','group'].includes(known)
+ })
+ if(conflict>=0)throw Error('AI 对「'+head[conflict]+'」的判断与本机规则冲突，已保留原建议。请在下一页核对列用途。')
+ return list
+}
 async function reviewColumns(){
  const a=pending,output=$('columnStatus'),at=a.at,goal=a.goal
  clearProposal()
  try{
-  const {head,train}=importedFields()
+  const fields=importedFields(),{head,train}=fields
   const v=await askModel('column','columns',JSON.stringify({task:train?'训练':'统计',columns:head}))
   if(a!==pending||a.at!==at||goal!==a.goal||output!==$('columnStatus'))return
-  if(v)a.proposal=checkedRoles(v,train,head.length)
+  if(v)a.proposal=checkedColumnProposal(v,fields)
   $('columnProposal').innerHTML=columnTable()
   output.textContent=v?'请先检查建议，勾选后才会采用。':'已按列名和本机数据类型生成建议。'
  }catch(e){output.textContent=e.message}
