@@ -72,5 +72,5 @@ if(process.argv[2]==='browser'){
  fs.writeFileSync('qa-local.html',html.replace('digital-lab-v3','digital-lab-qa-'+Date.now()).replace(/initLab\(\)\s*<\/script>/,()=>script+'\n</script>'))
 }else{
  const nodes={},ctx={console,Blob,structuredClone,crypto,clearTimeout,setTimeout,window:{scrollTo(){},addEventListener(){}},document:{getElementById(k){return nodes[k]??={showModal(){},close(){}}}},FileReader:class{readAsDataURL(){this.result='data:;base64,cmF3';this.onload()}}}
- vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.4 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})
+ vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.5 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})
 }

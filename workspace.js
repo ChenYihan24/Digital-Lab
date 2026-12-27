@@ -32,7 +32,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.4.0 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.0 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -187,7 +187,7 @@ async function recover(f){
  }catch(e){toast('未导入，现有项目保持不变。'+e.message)}
 }
 function hub(){
- return card('我的项目',row(button('新建项目','profileChoice()',true)+button('直接导入数据','directStart()')+button('体验示例','example()')+'<label class="file">导入模板或恢复备份<input type="file" accept=".json" onchange="recover(this.files[0]);this.value=\'\'"></label>')+
+ return card('我的项目',row(button('新建项目','profileChoice()',true)+button('一句话建项目','openAssistant()')+button('直接导入数据','directStart()')+button('体验示例','example()')+'<label class="file">导入模板或恢复备份<input type="file" accept=".json" onchange="recover(this.files[0]);this.value=\'\'"></label>')+
  note('仅保存在这个浏览器。换设备前请备份全项目，备份含原始文件且未加密。给同学复用时请选「分享模板」。')+
  (books.length?table(['项目','任务','轮次','操作'],books.map((b,i)=>[esc(b.profile.name),modes[b.profile.mode],b.rounds.length,row(button('打开','enter(books['+i+'],undefined,0)',true)+button('复制','cloneProject(books['+i+'])')+button('分享模板','shareDesign(books['+i+'])')+button('删除','deleteBook('+i+')'))])):'<p>暂无项目。可从已有 Excel 开始。</p>'))+
  (list().length?card('旧版快照 · 原件保留',table(['项目','操作'],list().map((a,i)=>[esc(a.project),button('读取副本','legacy('+i+')')]))):'')

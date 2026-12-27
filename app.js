@@ -110,6 +110,9 @@ function view(i){
  return card(esc(project)+' · '+esc(source),dataInfo+'<p>输入　'+xs().map(j=>esc(h[j])).join('、')+'<br>目标　'+esc(h[col('y')])+'<br>分组　'+esc(h[col('g')]||'按编号')+'</p>'+status+button('打印或另存为 PDF','window.print()'))+(result?performance():note('暂无模型结果。')+link('进入智能分析',4))
 }
 function go(i){
+ stopModel()
+ if(i!==0||![2,3,6].includes(stage)){assistantDraft=null;assistantSource='';lastAssistant=null}
+ if((i!==0||stage!==6)&&!(i===3&&pending)&&!(i===0&&stage===5))releaseEngine()
  if(i!==page)pending=null
  if($('saveState'))$('saveState').textContent=saved
  if(i!==0){stage=0;draft=null}

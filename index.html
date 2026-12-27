@@ -67,7 +67,46 @@ dialog[open]{position:fixed;inset:0;z-index:10;margin:auto;max-height:85vh;overf
  .setup{grid-template-columns:1fr}
 }
 @media print{.route,.replaceSheet{display:none!important}}
-</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.4.0</span></div></nav><main><header><span id="crumb"></span><small id="saveState"></small><button onclick="go(1)" id="project"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
+.askLab{max-width:930px;margin:0 auto}
+.eyeline{font-size:14px;color:#00766b;font-weight:bold;letter-spacing:1px}
+.askLab h1,.assistantReview h2{margin:10px 0}
+.askLab textarea{font-size:17px;line-height:1.75;background:#fbfdfe;border-radius:10px}
+.askLab label,.engine label{color:#284e60;font-weight:600}
+.askLab .exampleList{margin:12px 0 22px;gap:8px;color:#567184}
+.exampleList button,.why{padding:5px 12px;color:#096e68;font-size:14px;border-color:#bfdbd9}
+.why{float:right;margin:0 0 8px 12px}
+.explain{display:none;color:#496477;font-size:14px;line-height:1.5;margin-top:6px}
+.showWhy .explain{display:block}
+.engine{display:grid;grid-template-columns:minmax(195px,0.9fr) 1.6fr;align-items:center;gap:12px 22px;padding:14px 18px;margin:15px 0;background:#f0f6f8;border-radius:9px}
+.engine label{margin:0;font-size:14px}
+.engine select,.engine input{display:block;margin-top:4px;width:100%;font-weight:400}
+.engineHelp{color:#446173;font-size:14px;line-height:1.65}
+.proxyConfig:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}
+.engineStatus{color:#875421;overflow-wrap:anywhere}
+.askLab .altActions{margin-top:28px;padding-top:16px;border-top:1px solid #dfebef}
+.columnAssist{padding:14px 0}
+.columnAssist summary{color:#006b63;cursor:pointer;font-weight:600}
+#whyKey{width:100%;display:block;margin-top:6px}
+#whyResult{white-space:pre-wrap;color:#174f56}
+#sendPreview strong{overflow-wrap:anywhere}
+#sendPreview pre{background:#f0f6f8;max-height:40vh;overflow:auto;padding:14px}
+.proposal{max-height:360px;margin:12px 0}
+.proposal th{position:sticky;top:0;background:#e9f2f5}
+.assistantReview .form label{color:#184f57;font-weight:600}
+.assistantReview .form input,.assistantReview .form select{font-weight:400}
+.askLab .row button,.engine select,.assistantReview .form select{white-space:normal}
+.hero .row{max-width:75%}
+button:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){
+ .engine,.proxyConfig:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .engine{padding:12px}
+ .why{float:none;margin:0 0 8px}
+ .hero .row{max-width:100%}
+ .hero .row button{padding:9px 11px}
+ .askLab .altActions{gap:6px}
+ .exampleList span{width:100%}
+}
+</style><body><nav><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.5.0</span></div></nav><main><header><span id="crumb"></span><small id="saveState"></small><button onclick="go(1)" id="project"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
 function forest(rows,cls,seed=42){
  const p=rows[0].x.length, rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  function leaf(a){
@@ -304,30 +343,31 @@ function chooseCards(opts,info,fn){
 }
 function start(mode){draft={mode};stage=1;go(0)}
 function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
-function changeDraft(k,v){draft[k]=v}
+function changeDraft(k,v){draft[k]=v;if(['count','times'].includes(k)&&assistantDraft?.p===draft)assistantDraft.countEdited=true}
 function field(k,title,placeholder='',type='text'){
  let attr=' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
- return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">')+'</label>'
+ return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">') +fieldHelp(k)+'</label>'
 }
 function tips(p){
  return {image:'本版接收提取好的图像特征表。每行对应独立样本，同一样本的视野先汇总。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。重复测量先汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
 }
 function questionnaire(){
+ if(stage===6)return assistantPanel()
  if(stage===1)return card('02　主要数据来自哪里？','<p>'+modes[draft.mode]+'　 /　下一步可以自由修改预填字段。</p>'+chooseCards(kinds,kindText,'selectKind')+button('返回选择目的','stage=0;draft=null;go(0)'))
  if(stage===3)return review(draft,true)
  if(stage===5)return dropZone(true)+button('返回','stage=0;pending=null;go(0)')
  let p=draft,isPlan=p.mode==='plan',train=p.mode==='train'
- return card('03　'+modes[p.mode]+'　 /　'+kinds[p.kind],'<p>下方为可修改的示例。字段列表用逗号分隔，单位写在括号里。</p><div class="form">'+
+ return assistReview()+card((assistantDraft?.p===p?'项目问卷　':'03　')+modes[p.mode]+'　 /　'+kinds[p.kind],fieldGuide()+'<p>字段可直接修改。多项用逗号分隔，单位写在括号里。</p><div class="form">'+
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
  (p.schema?'<div class="note">沿用已有表头　'+esc(JSON.parse(p.schema).join('、'))+'</div>':field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
  field('rounds','计划轮次（选填，可后续增加）','待定','number')+
  (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('times','每种组合的独立重复数','','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
  field('count','总样本行数（留空只生成表头）','根据实际样本数填写','number')+
- (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select></label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
+ (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select>'+fieldHelp('target')+'</label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
  field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
  field('outputs',train?'一个独立测量的目标':'要记录的数值指标，可多列','输入名称和单位')+
  field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p))+note(tips(p))+
- row(button('上一步','stage=1;go(0)')+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
+ row((assistantDraft?.p===p?button('修改描述','backToDescription()'):button('上一步','stage=1;go(0)'))+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
 }
 function previewProject(){
  try{
@@ -339,7 +379,7 @@ function previewProject(){
 function review(p,preview=false){
  const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
  const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
- return card((preview?'04　确认项目 · ':'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
+ return card((preview?(assistantDraft?.p===p?'第 3 步　确认项目 · ':'04　确认项目 · '):'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
  (plan?'<h2>首轮候选条件</h2><p>排除后可选 '+plan.available+' 组，选取 '+plan.picked.length+' 组，每组 '+esc(p.times)+' 次独立重复。按归一化数值距离与类别差异分散选点，再打乱执行顺序。</p>'+
  (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
  table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
@@ -356,8 +396,8 @@ function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>已有表格可直接统计或训练模型。还没有数据？从下方选择实验目的。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
- return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('数据只在当前浏览器内处理。图像和流式项目使用已提取的特征或门控统计表。')
+ let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>用一句话生成项目问卷，或导入已有表格直接分析。</p>'+row(button('一句话建项目','openAssistant()',true)+button('直接导入 Excel','directStart()')+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
+ return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('默认在本机处理。可选云端助手只在你确认后发送描述或列名。图像和流式项目请导入已提取的特征或统计表。')
 }
 function profileChoice(){stage=-1;go(0)}
 function example(){
@@ -432,7 +472,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.4.0 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.0 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -587,7 +627,7 @@ async function recover(f){
  }catch(e){toast('未导入，现有项目保持不变。'+e.message)}
 }
 function hub(){
- return card('我的项目',row(button('新建项目','profileChoice()',true)+button('直接导入数据','directStart()')+button('体验示例','example()')+'<label class="file">导入模板或恢复备份<input type="file" accept=".json" onchange="recover(this.files[0]);this.value=\'\'"></label>')+
+ return card('我的项目',row(button('新建项目','profileChoice()',true)+button('一句话建项目','openAssistant()')+button('直接导入数据','directStart()')+button('体验示例','example()')+'<label class="file">导入模板或恢复备份<input type="file" accept=".json" onchange="recover(this.files[0]);this.value=\'\'"></label>')+
  note('仅保存在这个浏览器。换设备前请备份全项目，备份含原始文件且未加密。给同学复用时请选「分享模板」。')+
  (books.length?table(['项目','任务','轮次','操作'],books.map((b,i)=>[esc(b.profile.name),modes[b.profile.mode],b.rounds.length,row(button('打开','enter(books['+i+'],undefined,0)',true)+button('复制','cloneProject(books['+i+'])')+button('分享模板','shareDesign(books['+i+'])')+button('删除','deleteBook('+i+')'))])):'<p>暂无项目。可从已有 Excel 开始。</p>'))+
  (list().length?card('旧版快照 · 原件保留',table(['项目','操作'],list().map((a,i)=>[esc(a.project),button('读取副本','legacy('+i+')')]))):'')
@@ -676,9 +716,9 @@ async function readSheet(f,direct){
 function sheetPreview(){
  let {data,at,name,direct}=pending
  let options=data.slice(0,100).map((r,i)=>'<option value="'+i+'" '+(i===at?'selected':'')+'>'+(i+1)+' · '+esc(r.slice(0,4).join(' / ').slice(0,70))+'</option>').join('')
- return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
+ return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;clearProposal();go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
  note('按原始数值读取。Excel 百分比可能显示为小数，请核对单位和编号。确认后保留原表附件。')+
- row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
+ (direct?columnPanel():'')+row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
 }
 async function acceptSheet(){
  let p=pending,r=current()
@@ -686,12 +726,14 @@ async function acceptSheet(){
   let [head,...data]=normalize(p.data.slice(p.at)),name=$('quickName')?.value.trim(),mapping=infer(head,data)
   if(p.direct&&!name)throw Error('请填写项目名')
   if(!p.direct&&rows.length&&!confirm('替换本轮表格？原附件和笔记仍会保留。需保留旧表格映射时请取消并新开一轮。'))return
+  const goal=p.goal,at=p.at,proposal=p.proposal&&$('useProposal')?.checked?p.proposal:null
+  if(proposal&&p.goal!=='train')mapping=proposal
   let raw=await asData(p.file)
-  if(pending!==p||r!==current())return
+  if(pending!==p||r!==current()||goal!==p.goal||at!==p.at)return
   if(p.direct){
    let q={...initial('stats','other'),name,question:'比较不同条件下的测量结果',schema:JSON.stringify(head),mapping:JSON.stringify(mapping),outputs:head.filter((_,i)=>mapping[i]==='measure').join(',')||'测量值'}
    if(p.goal==='train'){
-    q.mode='train';q.question='现有特征能否预测目标指标？';q.features='';q.outputs='';q.mapping=JSON.stringify(trainingMap(head))
+    q.mode='train';q.question='现有特征能否预测目标指标？';q.features='';q.outputs='';q.mapping=JSON.stringify(proposal||trainingMap(head,data))
    }
    layout(q);newBook(q)
   }
@@ -963,23 +1005,11 @@ function importOptions(){
  return '<div class="form setup"><label>项目名称<input id="quickName" value="'+esc(pending.title??pending.name.replace(/\.[^.]+$/,''))+'" oninput="pending.title=this.value"></label>'+
  '<label>你希望用这份表做什么？<select id="quickMode" onchange="pending.goal=this.value;showImportHint()"><option value="stats" '+(!sel?'selected':'')+'>统计与绘图</option><option value="train" '+(sel?'selected':'')+'>训练预测模型</option></select></label></div><div id="importHint">'+importHint()+'</div>'
 }
-function showImportHint(){$('importHint').innerHTML=importHint()}
+function showImportHint(){clearProposal();$('importHint').innerHTML=importHint()}
 function importHint(){
  return note(pending.goal==='train'?'下一步核对独立编号、验证分组、输入 X 和目标 Y。可选数值回归或类别预测。':'下一步核对分组和测量指标。配对数据还需指定个体与时间列。')
 }
-function trainingMap(head){
- const common=infer(head,[])
- let grouped=false
- return head.map((name,i)=>{
-  if(common[i]==='id')return 'id'
-  if(!grouped&&/^(实验批次|批次|批次编号|batch|batch[ _-]?id)$/i.test(name)){grouped=true;return 'g'}
-  if(head.includes('葡萄糖浓度 (g/L)')&&head.includes('细胞活率 (%)')){
-   if(name==='葡萄糖浓度 (g/L)')return 'x'
-   if(name==='细胞活率 (%)')return 'y'
-  }
-  return '-'
- })
-}
+function trainingMap(head,data=[]){return suggestTraining(head,data)}
 function mappingHint(){
  const missing=[['id','独立编号'],['x','输入 X'],['y','目标 Y']].filter(([k])=>!roles.includes(k)).map(a=>a[1])
  if(missing.length)return note('待指定用途：'+missing.join('、')+'。只把预测时已知的数值设为 X，其他列可忽略。',true)
@@ -1018,6 +1048,459 @@ function stepGuide(i){
 }
 function guideLine(steps,at,tip,action=''){
  return '<section class="route" aria-label="本轮操作指南"><ol>'+steps.map((s,j)=>'<li '+(at===j?'aria-current="step"':'')+'><b>'+(j+1)+'</b>'+s+'</li>').join('')+'</ol><div><span>'+tip+'</span>'+action+'</div></section>'
+}
+
+;
+// Suggested project settings are ephemeral until the ordinary project wizard is confirmed.
+const examples=[
+ ['活率预测','我想用培养基中的葡萄糖浓度预测细胞活率，有5批实验，每批6个浓度，每个浓度两个重复。'],
+ ['配对统计','比较6位供体在 D12 和 D16 的 EpCAM 阳性率 (%)，每位供体都测两个时间点。'],
+ ['首轮组合','首轮设计，材料：A、B、C；工艺：P1、P2。选择3种组合，每组2次独立重复，记录评分 (1)。']
+]
+const helpText={
+ name:'方便日后在本机检索，建议写明对象和指标，不要填真实姓名。',
+ question:'一句话说明要比较什么、预测什么或安排哪些组合。这也是历史检索的线索。',
+ unit:'每行用一个编号标识。多个视野或复测孔通常不能直接当成多个独立样本。',
+ batch:'同一批次或来源的记录一起进入验证集，避免同源记录同时用于训练和验证。',
+ rounds:'表示计划开展几轮实验。批次不等于轮次，不确定可以留空。',
+ count:'控制空表行数。技术重复先汇总，配对实验每个个体在每个时间点各占一行。',
+ target:'预测连续数值选回归，预测标签选分类。这个选择决定模型及评价指标。',
+ group:'用于比较不同条件。单队列配对可填写“队列”，导入时给所有样本填同一个组名。',
+ features:'预测时应已知，避免把测量结果或据此计算的数值放进输入。统计任务可留空。',
+ outputs:'填写测量指标和单位。回归只选一个目标。百分比请确认按 0–1 还是 0–100 记录。',
+ context:'可用文件名等字段追溯原始记录，默认不作为模型输入。没有可留空。',
+ subject:'同一个体不同时间点共用相同的个体编号，平台据此配对。',
+ axis:'指定区分各次测量的列，例如时间点。分析时还可以调整参照顺序。',
+ budget:'要测试的不同组合数，不含重复。不得超过排除后可选的组合数。',
+ times:'每种组合需要几次独立实验。总记录数为组合数乘以独立重复数。',
+ levels:'每行填写一个因素及允许的水平。请自行确认可行范围，平台仅在列出的水平中选择。',
+ reference:'需要保留的对照，按因素顺序填写完整组合。没有可留空。',
+ exclude:'列出不可行的完整组合，每行一个，按因素顺序填写。没有可留空。'
+}
+function fieldHelp(k){
+ return helpText[k]?'<span class="explain" data-help="'+k+'">'+esc(helpText[k])+'</span>':''
+}
+function fieldGuide(){
+ return '<button type="button" class="why" aria-pressed="false" onclick="toggleExplanations(this)">解释每个选项</button><div id="whyPanel"></div>'
+}
+function toggleExplanations(el){
+ const card=el.closest('.card'),active=card.classList.toggle('showWhy')
+ el.setAttribute('aria-pressed',String(active));el.textContent=active?'收起填写说明':'解释每个选项'
+ if(!active){releaseEngine();$('whyPanel').innerHTML='';return}
+ const options=Array.from(card.querySelectorAll('[data-help]'),span=>'<option value="'+span.dataset.help+'">'+esc(span.parentNode.firstChild.textContent)+'</option>')
+ $('whyPanel').innerHTML='<details class="columnAssist"><summary>请 AI 再举一个例子</summary><p>仅使用问卷题目、任务类型和固定说明，填写的答案不会传给模型。</p><label>想了解哪一项？<select id="whyKey" onchange="clearExplanation()">'+options.join('')+'</select></label>'+enginePanel('why')+engineButtons('why','解释这一项','explainField()')+'<p role="status" id="whyResult"></p></details>'
+}
+function clearExplanation(){stopModel();$('whyStatus').textContent='';$('whyResult').textContent=''}
+async function explainField(){
+ const key=$('whyKey'),k=key.value,result=$('whyResult'),status=$('whyStatus')
+ const input=JSON.stringify({task:modes[draft.mode],title:key.selectedOptions[0].textContent,guide:helpText[k]})
+ result.textContent=''
+ try{
+  const v=await askModel('why','help',input)
+  if(key!==$('whyKey')||key.value!==k)return
+  if(v&&(typeof v.explanation!=='string'||!v.explanation.trim()||v.explanation.length>500))throw Error('模型未能解释此项，请参考下方说明。')
+  status.textContent=v?'AI 举例，仅作填写参考。':'已显示本机说明。如需 AI 举例，请选择模型。'
+  result.textContent=v?v.explanation:helpText[k]
+ }catch(e){if(key.value===k)status.textContent=e.message}
+}
+const numWords='零一二三四五六七八九'
+function parseNumber(v){
+ if(!v)return 0
+ if(/^\d+$/.test(v))return Number(v)
+ const s=v.replace(/两/g,'二'),[a,b]=s.split('十')
+ if(b!==undefined)return (a?numWords.indexOf(a):1)*10+(b?numWords.indexOf(b):0)
+ return Math.max(0,numWords.indexOf(s))
+}
+function numberIn(text,pattern){
+ const m=text.match(new RegExp(pattern.replace('#','([0-9]+|[零一二两三四五六七八九十]+)')+'','i'))
+ return parseNumber(m?.[1])
+}
+const predictorWords=/浓度|含糖量|糖含量|剂量|电压|流速|温度|压力|湿度|时长|速度|转速|黏度|粘度|纯度|面积|圆度|concentration|dose|voltage|temperature|flow.?rate|duration|speed/i
+const outcomeWords=/活率|存活率|活力|阳性率|凋亡率|转化率|成球率|直径|产量|评分|强度|效率|模量|viability|survival|yield|score|diameter|response|outcome|target|label|^结果|^标签|MFI/i
+const idPattern=/^(?:独立)?(?:培养|处理)?(?:样本|样品|实验|制备|记录|检测|run|sample)?[ _-]?(?:id|编号|号)$/i
+const groupPattern=/^(实验批次|批次|批次编号|批号|供体|供体编号|batch([ _-]?id)?|donor([ _-]?id)?)$/i
+function columnRole(name){
+ const key=name.trim().replace(/[（(][^()（）]*[）)]\s*$/,'').trim()
+ if(idPattern.test(key)||/^(?:sample|制备编号)$/i.test(key))return 'id'
+ if(groupPattern.test(key))return 'g'
+ if(/编号|批次|日期|序号|轮次|复测|重复|时间点|备注|文件|预测|拟合|估计|predicted|calculated|^index$/i.test(key))return '-'
+ if(outcomeWords.test(key))return 'y'
+ if(predictorWords.test(key))return 'x'
+ return '-'
+}
+function suggestTraining(head,records=[]){
+ const guesses=head.map((v,i)=>{
+  const k=columnRole(v)
+  if(k==='x'&&records.length&&records.some(r=>r[i]!==''&&!Number.isFinite(+r[i])))return '-'
+  return k
+ })
+ return guesses.map(k=>k==='x'||guesses.filter(t=>t===k).length===1?k:'-')
+}
+function getUnits(name){return name.match(/[（(]([^()（）]+)[）)]\s*$/)?.[1]?.trim()||''}
+function addUnit(name,unit){return name&&unit&&!getUnits(name)?name+' ('+unit+')':name}
+function captureTerms(t,re){
+ const names=[]
+ for(const m of t.matchAll(re)){
+  let k=m[0].trim(),tail=t.slice(m.index+m[0].length)
+  let u=tail.match(/^\s*(?:[（(]\s*([^,，;；()（）\n]{1,16})\s*[）)]|(%|％|mg\/mL|g\/L|mg\/L|mmol\/L|mM|μM|μm|kPa|kV|°C|℃)(?![a-z]))/i)
+  k=addUnit(k,(u?.[1]||u?.[2]||'').replace('％','%'))
+  if(!names.includes(k))names.push(k)
+ }
+ // Ignore generic repetitions of a more specific term.
+ return names.filter(k=>getUnits(k)||!names.some(other=>other!==k&&other.replace(/\s*[（(][^）)]+[）)]$/,'').endsWith(k)))
+}
+function parseStudy(raw){
+ const t=raw.normalize('NFKC').trim()
+ const mode=/首轮|排布|排列组合|生成组合|因素水平|设计组合|正交设计/.test(t)?'plan':/预测|建模|回归|分类模型|训练模型|建模|predict|regression/i.test(t)?'train':/比较|对比|统计|差异|配对|汇总|绘图|变化|compare/i.test(t)?'stats':''
+ const kind=/流式|FACS|阳性率|MFI/i.test(t)?'flow':/图像|视野|显微|形态特征/.test(t)?'image':/材料|电喷|工艺|制备/.test(t)?'material':'other'
+ const features=captureTerms(t,/(?:葡萄糖|蔗糖|药物|材料|试剂|血清|糖|[a-z0-9-]+)?浓度|含糖量|糖含量|药物剂量|剂量|电压|流速|温度|压力|湿度|培养时长|处理时间|转速|黏度|粘度|细胞面积|圆度|glucose concentration|temperature|voltage|dose/gi)
+ const outputs=captureTerms(t,/(?:细胞)?(?:存活率|活率|活力|凋亡率)|(?:[a-z0-9+-]+\s*)?阳性率|(?:微球|颗粒|平均)?直径|产量|(?:干性)?评分|荧光强度|成球状态|成球率|弹性模量|转化率|MFI|(?:cell )?viability|survival|yield|diameter/gi)
+ const field=(re)=>t.match(re)?.[1]?.trim()||''
+ const explicitX=field(/(?:输入变量|特征|自变量|输入\s*X?)\s*(?:为|是|:)\s*([^;。！？\n]+)/i)
+ const explicitY=field(/(?:结果指标|输出|目标变量|因变量|目标\s*Y?|测量指标)\s*(?:为|是|:)\s*([^;。！？\n]+)/i)
+ const batches=numberIn(t,'#\\s*(?:个)?(?:独立)?批(?:次|实验)?')
+ const levels=numberIn(t,'#\\s*(?:个|种|档|组)?(?:不同)?(?:葡萄糖)?(?:浓度|剂量|水平)')
+ const repeatTokens=t.match(/(?:[0-9]+|[零一二两三四五六七八九十]+)\s*(?:个|次|份|组|孔)?\s*(?:(?:独立|技术|生物学|生物|平行)\s*)?(?:重复|复测)/g)||[]
+ const mixed=repeatTokens.length>1||/技术重复|复测/.test(t)&&/独立重复|生物学重复/.test(t)
+ const repeats=mixed?0:numberIn(repeatTokens[0]||'','#')
+ const count=numberIn(t,'(?:一共|总计|合计|共|已有|总样本量为?)\\s*#\\s*(?:行|条|个样本|份样本)')
+ const donors=numberIn(t,'#\\s*(?:位|个|名)?供体')
+ const times=[...new Set((t.match(/(?:D(?:ay)?\s*\d+|第\s*\d+\s*天)/gi)||[]).map(s=>s.toLowerCase().replace(/\s/g,'')))]
+ const paired=mode==='stats'&&(/配对|纵向|同一(?:个体|供体|患者)|重复测量/.test(t)||!!donors&&times.length>1)&&!/不配对|非配对|不同供体|独立两组/.test(t)
+ const groups=field(/按([^,。;：:\s]{1,12})分组/)
+ const p={...initial(mode||'stats','other'),mode,kind,name:'',question:raw.trim(),unit:paired?'样本':'独立样本',
+  features:explicitX||features.join(','),outputs:explicitY||outputs.join(','),batch:mode==='train'&&!batches&&/供体/.test(t)?'供体编号':'批次',
+  target:/分类|成功与否|是否|类别|阳性或阴性/.test(t)?'cls':'reg',count:count?String(count):'',
+  structure:paired?'paired':'single',subject:paired?(/供体/.test(t)?'供体编号':'个体编号'):'',axis:paired?(/时间|D\d|天|周/i.test(t)?'时间点':'配对条件'):'',
+  group:groups||(paired?'队列':features[0]||(/处理组|对照组|实验组/.test(t)?'处理组':''))}
+ if(mode==='stats'&&p.group)p.features=splitFields(p.features).filter(v=>v!==p.group).join(',')
+ const type=mixed?'':/技术重复|同一样本|复测|重复测量同一/.test(t)?'technical':/独立重复|生物学重复/.test(t)?'independent':''
+ p.times=type==='independent'&&repeats?String(repeats):''
+ if(mode==='plan'){
+  p.features='';p.levels=t.split(/[;。\n]/).map(x=>x.match(/(?:^|,)\s*([^,:]{1,16}):\s*([^:]+)$/)).filter(m=>m&&/[,、]/.test(m[2])).map(m=>m[1].trim()+': '+m[2].replace(/、/g,',')).join('\n')
+  p.budget=String(numberIn(t,'#\\s*(?:种|个|组)?(?:不同)?组合')||'')
+ }
+ return {p,batches,levels,repeats,count,donors,times,type,paired,mixed}
+}
+function suggestedCount(a,type){
+ if(a.p.mode==='plan'||a.mixed)return ''
+ if(a.repeats&&!type)return ''
+ if(type==='technical'&&a.repeats)return ''
+ if(a.count)return String(a.count)
+ if(a.paired&&a.donors&&a.times.length>1)return String(a.donors*a.times.length)
+ if(a.batches&&a.levels&&a.repeats&&type==='independent')return String(a.batches*a.levels*a.repeats)
+ return ''
+}
+function titleFor(p){
+ const base=(p.outputs||'').replace(/[（(][^）)]*[）)]/g,'').trim()
+ const x=(p.features||p.group||'').split(',')[0].replace(/[（(][^）)]*[）)]/g,'').trim()
+ return (p.mode==='train'?[x,base].filter(Boolean).join('与')+(base?'预测':''):p.mode==='plan'?(base||'实验')+'首轮设计':base+(p.structure==='paired'?'配对分析':base?'分组分析':'')).slice(0,64)
+}
+
+;
+const modelInstructions={
+ help:'你是科研记录表的中文填写助手。根据提供的固定说明，用两三句通俗中文解释这一项解决什么问题，并举一个虚构的填表示例。仅说明字段含义，不建议实验条件，不推断用户数据，不含链接。只返回 JSON 对象 {"explanation":"简短说明和示例"}。',
+ project:'你是填写科研记录表的助手。只抽取用户原文明确出现的字段，不能建议实验方法、补数字或单位、猜测结果。用原文短语。返回 JSON 对象，mode 仅取 train（预测）、stats（比较）、plan（组合）或空串；features 为预测时已知的数值特征，outputs 为待测结果，group 为比较组别，batch 为同源分组列，subject 为配对个体列，axis 为时间列。字段均为字符串，多项用英文逗号，未说明留空，不补充其余字段。示例 {"mode":"train","features":"温度","outputs":"评分","group":"","batch":"批次","subject":"","axis":""}。',
+ columns:'只按列名建议用途，原样保持列的顺序。返回 JSON 对象 {"roles":["id","g","x","y"]}。训练时 id 为唯一独立记录号，g 为批次或同源组，x 为预测前已有的数值，y 为一个实测目标。统计时允许 id、group 分组、measure 指标、subject 配对个体、time 时间。两种任务均用 - 忽略不确定列、备注、文件名和轮次。不要输出数据。'
+}
+
+;
+// Network access is opt-in, only on an explicit request. No third-party scripts on page load.
+let modelJob=null,localWorker=null
+function inBrowserModel(){
+ let engine
+ self.onmessage=async e=>{
+  const {messages}=e.data
+  try{
+   if(!engine){
+    if(!self.navigator.gpu)throw Error('gpu')
+    const adapter=await self.navigator.gpu.requestAdapter()
+    if(!adapter)throw Error('gpu')
+    const variant=adapter.features.has('shader-f16')?'q4f16_1':'q4f32_1'
+    self.postMessage({status:'正在加载本地推理组件…'})
+    const file=await fetch('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/lib/index.js',{credentials:'omit',integrity:'sha384-Ref84b4rj3w459Bs/OGwaU2/d/XWiolN9Bp7MM/4sEPtBCVvkEGEHGmJ5NbiNj/A'})
+    if(!file.ok)throw Error('load')
+    const address=URL.createObjectURL(new Blob([await file.arrayBuffer()],{type:'text/javascript'}))
+    let lib
+    try{lib=await import(address)}finally{URL.revokeObjectURL(address)}
+    self.postMessage({status:'正在加载 Qwen3，首次使用需下载模型…'})
+    engine=await lib.CreateMLCEngine('Qwen3-1.7B-'+variant+'-MLC',{initProgressCallback:r=>self.postMessage({status:'加载 Qwen3 · '+Math.round(r.progress*100)+'%'})})
+   }
+   self.postMessage({status:'模型已就绪，正在本机提取字段…'})
+   const res=await engine.chat.completions.create({messages,temperature:0,max_tokens:450,stream:false,response_format:{type:'json_object'},extra_body:{enable_thinking:false}})
+   self.postMessage({answer:res.choices[0].message.content})
+  }catch(e){self.postMessage({failure:e.message==='gpu'?'当前设备不支持 WebGPU，请改用快速识别。':'未能加载模型或生成结果。请检查网络与显存，或改用快速识别。'})}
+ }
+}
+function enginePanel(id){
+ return '<div class="engine"><label>解析方式<select id="'+id+'Engine" onchange="engineChoice(this)">'+
+ '<option value="basic">快速识别 · 离线规则</option><option value="web">浏览器 AI · Qwen3</option><option value="ollama">本机服务 · Ollama</option><option value="proxy">自有云端代理 · 可选</option></select></label>'+
+ '<div class="engineHelp">无需下载或登录。按常见实验表述和列名识别，仅供核对。</div>'+
+ '<div class="proxyConfig" hidden><label>可信代理的 HTTPS 地址<input type="url" autocomplete="off" placeholder="https://…/assist"></label><label>代理访问码（勿填模型 API 密钥）<input type="password" autocomplete="off"></label></div></div>'
+}
+function engineChoice(el){
+ releaseEngine()
+ if(el.id==='columnEngine')clearProposal()
+ if(el.id==='whyEngine')clearExplanation()
+ if(el.id==='studyEngine')$('studyStatus').textContent=''
+ const scope=el.closest('.engine')
+ scope.querySelector('input[type=password]').value=''
+ scope.querySelector('.proxyConfig').hidden=el.value!=='proxy'
+ scope.querySelector('.engineHelp').textContent={
+ basic:'无需下载或登录。按常见实验表述和列名识别，仅供核对。',
+ web:'首次从 jsDelivr、Hugging Face 和 GitHub 下载组件与模型，约 1 GB 以上，需要 WebGPU 和约 2–3 GB 显存。按流量计费的网络请谨慎。文本在本机处理。',
+ ollama:'仅连接本机 127.0.0.1:11434 的 qwen3:1.7b。请先启动 Ollama，下载模型并允许当前网页来源。',
+ proxy:'需要自行部署兼容代理。预览并确认后才会发送，代理和模型服务方均会收到内容。请先去除敏感信息。'
+ }[el.value]
+}
+function parseModelReply(raw){
+ if(typeof raw!=='string'||raw.length>12000)throw Error('回复格式无效，请改用快速识别。')
+ let v
+ try{v=JSON.parse(raw.replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^\s*\x60{3}(json)?\s*|\s*\x60{3}\s*$/gi,'').trim())}catch{}
+ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('无法识别模型回复，请改用快速识别或手动填写。')
+ return v
+}
+function stopModel(){
+ if(modelJob){modelJob.abort();modelJob=null}
+}
+function releaseEngine(){
+ stopModel()
+ if(localWorker){localWorker.terminate();localWorker=null}
+}
+function confirmTransmission(endpoint,task,input){
+ const panel=document.createElement('dialog')
+ if(!panel.showModal)throw Error('浏览器无法完整预览待发送内容。请换用系统浏览器或快速识别。')
+ panel.id='sendPreview'
+ panel.innerHTML='<h2>确认发给云端的内容</h2><p>以下内容将交给代理及其模型服务方。请检查是否含有敏感信息，特别是误选为表头的样本数据。</p><strong>'+esc(endpoint)+'</strong><pre>'+esc(JSON.stringify({task,input},null,2))+'</pre><form method="dialog" class="row"><button value="cancel" autofocus>取消</button><button class="pri" value="send">确认发送一次</button></form>'
+ document.body.append(panel)
+ return new Promise(resolve=>{
+  panel.onclose=()=>{panel.remove();resolve(panel.returnValue==='send')}
+  panel.showModal()
+ })
+}
+async function askModel(id,task,input){
+ const field=$(id+'Engine'),engine=field.value,status=$(id+'Status'),run=$(id+'Run'),cancel=$(id+'Cancel')
+ if(engine==='basic')return null
+ if(modelJob)throw Error('请先结束当前解析。')
+ if(input.length>1400)throw Error('内容过长，请精简后再试或使用快速识别。')
+ let endpoint='',credential=''
+ if(engine==='proxy'){
+  const [addr,code]=field.closest('.engine').querySelectorAll('input')
+  let url
+  try{url=new URL(addr.value.trim())}catch{}
+  if(!url||url.protocol!=='https:'||url.username||url.password||url.search||url.hash||!code.value.trim())throw Error('请填写可信 HTTPS 代理地址及访问码。')
+  endpoint=url.href;credential=code.value.trim();code.value=''
+  if(!await confirmTransmission(endpoint,task,input)||field!==$(id+'Engine')||field.value!==engine)throw Error('已取消发送。')
+ }
+ if(engine==='web'&&(!window.isSecureContext||!navigator.gpu||typeof Worker==='undefined'))throw Error('此环境不支持 WebGPU。可选择快速识别，问卷功能不受影响。')
+ const controller=new AbortController()
+ modelJob=controller;run.disabled=true;cancel.hidden=false;field.disabled=true
+ let timeout=false
+ const timer=setTimeout(()=>{timeout=true;controller.abort()},engine==='web'?600000:65000)
+ const messages=[{role:'system',content:modelInstructions[task]},{role:'user',content:input}]
+ status.textContent='正在解析…'
+ try{
+  let raw
+  if(engine==='web'){
+   raw=await new Promise((resolve,reject)=>{
+    if(!localWorker){
+     const url=URL.createObjectURL(new Blob(['('+inBrowserModel.toString()+')()'],{type:'text/javascript'}))
+     try{localWorker=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
+    }
+    const fail=m=>{localWorker?.terminate();localWorker=null;reject(Error(m))}
+    controller.signal.onabort=()=>fail('已取消')
+    localWorker.onerror=()=>fail('浏览器无法加载 AI。可切换到快速识别。')
+    localWorker.onmessage=({data})=>{
+     if(data.status)status.textContent=data.status
+     else if(data.failure)fail(data.failure)
+     else resolve(data.answer)
+    }
+    localWorker.postMessage({messages})
+   })
+  }else{
+   const local=engine==='ollama'
+   const res=await fetch(local?'http://127.0.0.1:11434/api/chat':endpoint,{
+    method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal,
+    headers:{'Content-Type':'application/json',...(!local?{'Authorization':'Bearer '+credential}:{})},
+    body:JSON.stringify(local?{model:'qwen3:1.7b',messages,think:false,stream:false,format:'json',options:{temperature:0,num_predict:450}}:{task,input})
+   })
+   if(!res.ok)throw Error('HTTP '+res.status)
+   const data=await res.json()
+   raw=local?data.message?.content:data.answer
+  }
+  if(field!==$(id+'Engine')||controller.signal.aborted)throw Error('已取消')
+  return parseModelReply(raw)
+ }catch(e){
+  if(controller.signal.aborted)throw Error(timeout?'解析超时，请改用快速识别。':'已取消，未应用任何建议。')
+  if(engine==='web'||e.message.startsWith('无法识别模型'))throw e
+  throw Error((engine==='ollama'?'未能获得本机模型回复，请检查 Ollama 服务、模型和来源权限。':'未能获得代理回复，请检查代理地址、访问码和服务额度。')+'也可改用快速识别。')
+ }finally{
+  clearTimeout(timer);controller.signal.onabort=null
+  if(modelJob===controller)modelJob=null
+  run.disabled=false;cancel.hidden=true;field.disabled=false
+ }
+}
+function engineButtons(id,label,action){
+ return '<div class="row"><button id="'+id+'Run" class="pri" onclick="'+action+'">'+label+'</button><button id="'+id+'Cancel" hidden onclick="stopModel()">停止解析</button><span role="status" class="engineStatus" id="'+id+'Status"></span></div>'
+}
+
+;
+let assistantDraft=null,assistantSource='',lastAssistant=null
+function openAssistant(){
+ pending=null;stage=6;draft=null;assistantDraft=null;lastAssistant=null;assistantSource=''
+ go(0)
+}
+function assistantPanel(){
+ return '<section class="card askLab"><div class="eyeline">项目助手　 /　 第 1 步</div><h1>这次想研究什么？</h1><p>写下实验目的、分组、指标和重复数。先生成可编辑的问卷，确认后才建项目。</p>'+
+ '<label for="studyText">实验描述</label><textarea rows="4" id="studyText" maxlength="1200" placeholder="例如，比较同一批供体在两个时间点的阳性率。">'+esc(assistantSource)+'</textarea>'+
+ '<div class="row exampleList"><span>试用示例</span>'+examples.map(([title],i)=>button(title,"useExample("+i+")")).join('')+'</div>'+
+ enginePanel('study')+engineButtons('study','生成问卷草稿 →','draftFromText()')+
+ '<div class="row altActions">'+button('手动选择研究目的','profileChoice()')+button('已有表格，直接导入','directStart()')+button('返回工作台','stage=0;go(0)')+'</div></section>'
+}
+function useExample(i){$('studyText').value=examples[i][1];$('studyText').focus()}
+function mergeSuggestions(a,v,raw){
+ const p=a.p
+ if(!v)return
+ const compact=s=>s.normalize('NFKC').toLowerCase().replace(/\s/g,'')
+ if(!p.mode&&['train','stats','plan'].includes(v.mode))p.mode=v.mode
+ if(!['features','outputs','group','batch','subject','axis','mode'].some(k=>typeof v[k]==='string'&&v[k].trim()))throw Error('未识别到可用字段。请补充实验目的或切换到快速识别。')
+ for(const k of ['features','outputs','group','batch','subject','axis']){
+  if(typeof v[k]!=='string'||!v[k].trim()||v[k].length>160||/[<>={}]/.test(v[k]))continue
+  let fields=splitFields(v[k])
+  // Ignore invented values, units and columns. Counts and repeats are never taken from the model.
+  if(!fields.length||fields.some(s=>!compact(raw).includes(compact(s))||/^[+@-]/.test(s)))continue
+  if(k==='features'||k==='outputs'){
+   if(p[k]&&getUnits(p[k]))continue
+   if(k==='outputs'&&p.mode==='train'&&fields.length!==1)continue
+   p[k]=fields.join(',')
+  }else if(fields.length===1&&(k==='batch'||p.mode==='stats'))p[k]=fields[0]
+ }
+ if(p.mode==='stats'&&p.subject&&p.axis){p.structure='paired';a.paired=true}
+ if(p.mode==='stats'&&!p.group)p.group=p.features.split(',')[0]||''
+ if(p.mode==='stats')p.features=splitFields(p.features).filter(x=>x!==p.group).join(',')
+ if(p.mode==='train')p.features=splitFields(p.features).filter(x=>x!==p.outputs).join(',')
+}
+async function draftFromText(){
+ const box=$('studyText'),status=$('studyStatus'),raw=box.value.trim()
+ if(!raw){status.textContent='先写一句实验描述，或选择上方示例。';return}
+ box.readOnly=true
+ try{
+  const a=parseStudy(raw),v=await askModel('study','project',raw)
+  if(box!==$('studyText')||box.value.trim()!==raw)return
+  mergeSuggestions(a,v,raw)
+  assistantSource=raw
+  a.engine=$('studyEngine').selectedOptions[0].textContent
+  lastAssistant=a
+  if(!a.p.mode){
+   status.innerHTML='这次主要想做什么？'+row(Object.entries(modes).map(([k,n])=>button(n,"chooseGoal('"+k+"')")).join(''))
+   return
+  }
+  chooseGoal(a.p.mode)
+ }catch(e){status.textContent=e.message}finally{box.readOnly=false}
+}
+function chooseGoal(mode){
+ if(!lastAssistant||$('studyText').value.trim()!==assistantSource){
+  $('studyStatus').textContent='描述已改变，请重新生成。';return
+ }
+ const a=lastAssistant,p=a.p
+ p.mode=mode
+ if(mode==='stats'&&!p.group){p.group=p.features.split(',')[0]||'';p.features=splitFields(p.features).slice(1).join(',')}
+ if(mode==='train'&&!p.features&&p.group)p.features=p.group
+ p.name=titleFor(p);p.count=suggestedCount(a,a.type)
+ draft=p;assistantDraft=a;stage=2;go(0)
+}
+function backToDescription(){stage=6;draft=null;assistantDraft=null;lastAssistant=null;go(0)}
+function assistReview(){
+ const a=assistantDraft,p=draft
+ if(!a||a.p!==p)return ''
+ const prompts=[]
+ if(a.repeats){
+  prompts.push('<label>每组的 '+a.repeats+' 个重复属于哪一种？<select id="repeatAnswer" onchange="repeatAnswer(this.value)"><option value="">请选择，暂不推算行数</option><option value="independent" '+(a.type==='independent'?'selected':'')+'>独立样本，分别记录</option><option value="technical" '+(a.type==='technical'?'selected':'')+'>技术重复，先汇总同一样本</option></select></label>')
+ }
+ for(const k of p.mode==='train'?['features','outputs']:['outputs']){
+  if(!p[k]||splitFields(p[k]).length!==1||getUnits(p[k])||p.target==='cls'&&k==='outputs')continue
+  prompts.push('<label>'+esc(p[k])+' 的单位是什么？<input maxlength="24" placeholder="如 g/L、%、1" onchange="unitAnswer(\''+k+'\',this.value)"></label>')
+ }
+ const missing=[]
+ if(!p.outputs)missing.push('测量指标')
+ if(p.mode==='train'&&!p.features)missing.push('预测前已知的输入')
+ if(p.mode==='stats'&&!p.group)missing.push('分组列')
+ if(p.mode==='plan'&&!p.levels)missing.push('因素及可行水平')
+ if(!p.name)missing.push('项目名称')
+ return '<section class="card assistantReview"><div class="eyeline">项目助手　 /　 第 2 步</div><h2>先核对这份草稿</h2><p>'+esc(a.engine)+'　·　仅填入问卷，尚未创建项目。</p>'+
+ (prompts.length?'<div class="form">'+prompts.join('')+'</div>':'')+
+ (missing.length?note('还需填写：'+missing.join('、')+'。请在下方补充。',true):'')+
+ '<div id="countTip" role="status">'+countHint(a)+'</div>'+row(button('修改描述','backToDescription()')+button('改选研究目的','profileChoice()'))+'</section>'
+}
+function countHint(a){
+ if(a.mixed)return note('描述中提到了多种重复。请先汇总技术重复，再手动填写'+(a.p.mode==='plan'?'每种组合的独立重复数。':'样本行数。'),true)
+ if(a.p.mode==='plan'&&a.type==='technical')return note('技术重复不计入独立重复数。请在下方另填每种组合的独立重复数。',true)
+ if(a.p.mode==='plan')return note('请确认因素水平、独立重复数及排除项。未提供的条件请手动补充。')
+ if(a.repeats&&a.type==='technical')return note('请先汇总同一样本的重复读数，再填独立样本行数。无法确定时只生成表头。',true)
+ if(a.repeats&&!a.type)return note('重复类型未确认，暂不自动计算行数。可先生成只有表头的模板。')
+ if(a.count)return note('描述中给出的记录数为 '+a.count+'，请复核。')
+ if(a.paired&&a.donors&&a.times.length>1)return note(a.donors+' 位供体 × '+a.times.length+' 个时间点，预计 '+a.donors*a.times.length+' 行。单一队列请在组别列填写相同组名。')
+ if(a.batches&&a.levels&&a.repeats)return note(a.batches+' 批 × '+a.levels+' 档 × '+a.repeats+' 个独立重复，预计 '+a.batches*a.levels*a.repeats+' 行。')
+ return note('请检查下方的样本单位、分组和指标。行数未知时可以留空。')
+}
+function repeatAnswer(type){
+ const a=assistantDraft
+ a.type=type
+ const plan=draft.mode==='plan',k=plan?'times':'count',field=$('d_'+k)
+ const count=plan?(type==='independent'?String(a.repeats):''):suggestedCount(a,type)
+ if(!a.countEdited||!field.value)field.value=draft[k]=count
+ $('countTip').innerHTML=countHint(a)
+}
+function unitAnswer(k,u){
+ u=u.trim()
+ if(!u||/[,，()（）<>]/.test(u)){toast('请直接在下方问卷核对字段和单位');return}
+ const input=$('d_'+k)
+ if(!input.value.trim()||splitFields(input.value).length!==1)return
+ input.value=draft[k]=addUnit(input.value.trim().replace(/\s*[（(][^）)]+[）)]$/,''),u)
+}
+function columnPanel(){
+ return '<details class="columnAssist"><summary>查看字段建议或用 AI 核对列名</summary><p>按当前任务推测列的用途，确认表头后还可以修改。模型只接收任务类型和所选表头，请先确认这一行不含样本数据。</p>'+
+ enginePanel('column')+engineButtons('column','更新字段建议','reviewColumns()')+'<div id="columnProposal">'+columnTable()+'</div></details>'
+}
+function importedFields(){
+ const [head,...data]=normalize(pending.data.slice(pending.at)),train=pending.goal==='train'
+ const map=train?suggestTraining(head,data):infer(head,data)
+ return {head,train,map}
+}
+const roleLabels={'-':'忽略',id:'记录编号',g:'验证分组',x:'输入 X',y:'目标 Y',group:'分组因素',subject:'个体编号',time:'配对条件 / 时间',measure:'测量指标'}
+function columnTable(){
+ try{
+  const {head,train,map}=importedFields(),choices=pending.proposal||map
+  const items=head.map((v,i)=>[esc(v),esc(getUnits(v)||'待核对'),roleLabels[choices[i]]])
+  return '<div class="scroll proposal">'+table(['原始列名','表头单位','建议用途'],items)+'</div>'+
+   (train&&(!choices.includes('y')||!choices.includes('x'))?note('无法唯一判断输入或目标，请在下一页手动指定。',true):'')+
+   (pending.proposal?'<label><input id="useProposal" type="checkbox"> 确认采用此模型建议，未勾选则使用本机规则。</label>':'')
+ }catch(e){return note(esc(e.message),true)}
+}
+function clearProposal(){
+ stopModel()
+ if(!pending)return
+ delete pending.proposal
+ if($('columnStatus'))$('columnStatus').textContent=''
+ if($('columnProposal'))$('columnProposal').innerHTML=columnTable()
+}
+function checkedRoles(v,train,len){
+ const list=v.roles,valid=train?['id','x','g','y','-']:['id','group','measure','time','subject','-']
+ const single=train?['id','g','y']:['id','subject','time']
+ if(!Array.isArray(list)||list.length!==len||list.some(x=>!valid.includes(x))||single.some(k=>list.filter(v=>v===k).length>1))throw Error('模型返回的列数或用途冲突，已保留规则建议。')
+ return list
+}
+async function reviewColumns(){
+ const a=pending,output=$('columnStatus'),at=a.at,goal=a.goal
+ clearProposal()
+ try{
+  const {head,train}=importedFields()
+  const v=await askModel('column','columns',JSON.stringify({task:train?'训练':'统计',columns:head}))
+  if(a!==pending||a.at!==at||goal!==a.goal||output!==$('columnStatus'))return
+  if(v)a.proposal=checkedRoles(v,train,head.length)
+  $('columnProposal').innerHTML=columnTable()
+  output.textContent=v?'请先检查建议，勾选后才会采用。':'已按列名和本机数据类型生成建议。'
+ }catch(e){output.textContent=e.message}
 }
 
 ;
@@ -1133,6 +1616,9 @@ function view(i){
  return card(esc(project)+' · '+esc(source),dataInfo+'<p>输入　'+xs().map(j=>esc(h[j])).join('、')+'<br>目标　'+esc(h[col('y')])+'<br>分组　'+esc(h[col('g')]||'按编号')+'</p>'+status+button('打印或另存为 PDF','window.print()'))+(result?performance():note('暂无模型结果。')+link('进入智能分析',4))
 }
 function go(i){
+ stopModel()
+ if(i!==0||![2,3,6].includes(stage)){assistantDraft=null;assistantSource='';lastAssistant=null}
+ if((i!==0||stage!==6)&&!(i===3&&pending)&&!(i===0&&stage===5))releaseEngine()
  if(i!==page)pending=null
  if($('saveState'))$('saveState').textContent=saved
  if(i!==0){stage=0;draft=null}

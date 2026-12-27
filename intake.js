@@ -40,9 +40,9 @@ async function readSheet(f,direct){
 function sheetPreview(){
  let {data,at,name,direct}=pending
  let options=data.slice(0,100).map((r,i)=>'<option value="'+i+'" '+(i===at?'selected':'')+'>'+(i+1)+' · '+esc(r.slice(0,4).join(' / ').slice(0,70))+'</option>').join('')
- return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
+ return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;clearProposal();go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
  note('按原始数值读取。Excel 百分比可能显示为小数，请核对单位和编号。确认后保留原表附件。')+
- row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
+ (direct?columnPanel():'')+row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
 }
 async function acceptSheet(){
  let p=pending,r=current()
@@ -50,12 +50,14 @@ async function acceptSheet(){
   let [head,...data]=normalize(p.data.slice(p.at)),name=$('quickName')?.value.trim(),mapping=infer(head,data)
   if(p.direct&&!name)throw Error('请填写项目名')
   if(!p.direct&&rows.length&&!confirm('替换本轮表格？原附件和笔记仍会保留。需保留旧表格映射时请取消并新开一轮。'))return
+  const goal=p.goal,at=p.at,proposal=p.proposal&&$('useProposal')?.checked?p.proposal:null
+  if(proposal&&p.goal!=='train')mapping=proposal
   let raw=await asData(p.file)
-  if(pending!==p||r!==current())return
+  if(pending!==p||r!==current()||goal!==p.goal||at!==p.at)return
   if(p.direct){
    let q={...initial('stats','other'),name,question:'比较不同条件下的测量结果',schema:JSON.stringify(head),mapping:JSON.stringify(mapping),outputs:head.filter((_,i)=>mapping[i]==='measure').join(',')||'测量值'}
    if(p.goal==='train'){
-    q.mode='train';q.question='现有特征能否预测目标指标？';q.features='';q.outputs='';q.mapping=JSON.stringify(trainingMap(head))
+    q.mode='train';q.question='现有特征能否预测目标指标？';q.features='';q.outputs='';q.mapping=JSON.stringify(proposal||trainingMap(head,data))
    }
    layout(q);newBook(q)
   }

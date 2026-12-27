@@ -6,30 +6,31 @@ function chooseCards(opts,info,fn){
 }
 function start(mode){draft={mode};stage=1;go(0)}
 function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
-function changeDraft(k,v){draft[k]=v}
+function changeDraft(k,v){draft[k]=v;if(['count','times'].includes(k)&&assistantDraft?.p===draft)assistantDraft.countEdited=true}
 function field(k,title,placeholder='',type='text'){
  let attr=' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
- return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">')+'</label>'
+ return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">') +fieldHelp(k)+'</label>'
 }
 function tips(p){
  return {image:'本版接收提取好的图像特征表。每行对应独立样本，同一样本的视野先汇总。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。重复测量先汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
 }
 function questionnaire(){
+ if(stage===6)return assistantPanel()
  if(stage===1)return card('02　主要数据来自哪里？','<p>'+modes[draft.mode]+'　 /　下一步可以自由修改预填字段。</p>'+chooseCards(kinds,kindText,'selectKind')+button('返回选择目的','stage=0;draft=null;go(0)'))
  if(stage===3)return review(draft,true)
  if(stage===5)return dropZone(true)+button('返回','stage=0;pending=null;go(0)')
  let p=draft,isPlan=p.mode==='plan',train=p.mode==='train'
- return card('03　'+modes[p.mode]+'　 /　'+kinds[p.kind],'<p>下方为可修改的示例。字段列表用逗号分隔，单位写在括号里。</p><div class="form">'+
+ return assistReview()+card((assistantDraft?.p===p?'项目问卷　':'03　')+modes[p.mode]+'　 /　'+kinds[p.kind],fieldGuide()+'<p>字段可直接修改。多项用逗号分隔，单位写在括号里。</p><div class="form">'+
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
  (p.schema?'<div class="note">沿用已有表头　'+esc(JSON.parse(p.schema).join('、'))+'</div>':field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
  field('rounds','计划轮次（选填，可后续增加）','待定','number')+
  (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('times','每种组合的独立重复数','','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
  field('count','总样本行数（留空只生成表头）','根据实际样本数填写','number')+
- (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select></label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
+ (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select>'+fieldHelp('target')+'</label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
  field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
  field('outputs',train?'一个独立测量的目标':'要记录的数值指标，可多列','输入名称和单位')+
  field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p))+note(tips(p))+
- row(button('上一步','stage=1;go(0)')+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
+ row((assistantDraft?.p===p?button('修改描述','backToDescription()'):button('上一步','stage=1;go(0)'))+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
 }
 function previewProject(){
  try{
@@ -41,7 +42,7 @@ function previewProject(){
 function review(p,preview=false){
  const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
  const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
- return card((preview?'04　确认项目 · ':'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
+ return card((preview?(assistantDraft?.p===p?'第 3 步　确认项目 · ':'04　确认项目 · '):'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
  (plan?'<h2>首轮候选条件</h2><p>排除后可选 '+plan.available+' 组，选取 '+plan.picked.length+' 组，每组 '+esc(p.times)+' 次独立重复。按归一化数值距离与类别差异分散选点，再打乱执行顺序。</p>'+
  (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
  table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
@@ -58,8 +59,8 @@ function createProject(){newBook(draft)}
 function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
 function landing(){
  if(stage>0)return questionnaire()
- let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>已有表格可直接统计或训练模型。还没有数据？从下方选择实验目的。</p>'+row(button('直接导入 Excel','directStart()',true)+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
- return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('数据只在当前浏览器内处理。图像和流式项目使用已提取的特征或门控统计表。')
+ let banner='<div class="hero"><small>DIGITAL LAB　 /　项目向导</small><h1>这次实验从哪里开始？</h1><p>用一句话生成项目问卷，或导入已有表格直接分析。</p>'+row(button('一句话建项目','openAssistant()',true)+button('直接导入 Excel','directStart()')+link('打开或复制项目',1)+button('活率预测跟练','startPractice()')+button('体验示例 · 微球','example()'))+'<svg viewBox="0 0 300 200">'+Array.from({length:24},(_,j)=>'<ellipse cx="'+(100+j*5)+'" cy="100" rx="58" ry="85" fill="none" stroke="#64d3bb" stroke-opacity=".47" transform="rotate('+(j*5-45)+' '+(100+j*5)+' 100)"/>').join('')+'</svg></div>'
+ return banner+(books.length?card('继续上次实验',row(books.slice(0,3).map((b,i)=>button(esc(b.profile.name),'enter(books['+i+'],undefined,0)')).join(''))):'')+'<h2>或从研究目的开始</h2>'+chooseCards(modes,actionText,'start')+note('默认在本机处理。可选云端助手只在你确认后发送描述或列名。图像和流式项目请导入已提取的特征或统计表。')
 }
 function profileChoice(){stage=-1;go(0)}
 function example(){

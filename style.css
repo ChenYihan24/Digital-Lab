@@ -67,3 +67,42 @@ dialog[open]{position:fixed;inset:0;z-index:10;margin:auto;max-height:85vh;overf
  .setup{grid-template-columns:1fr}
 }
 @media print{.route,.replaceSheet{display:none!important}}
+.askLab{max-width:930px;margin:0 auto}
+.eyeline{font-size:14px;color:#00766b;font-weight:bold;letter-spacing:1px}
+.askLab h1,.assistantReview h2{margin:10px 0}
+.askLab textarea{font-size:17px;line-height:1.75;background:#fbfdfe;border-radius:10px}
+.askLab label,.engine label{color:#284e60;font-weight:600}
+.askLab .exampleList{margin:12px 0 22px;gap:8px;color:#567184}
+.exampleList button,.why{padding:5px 12px;color:#096e68;font-size:14px;border-color:#bfdbd9}
+.why{float:right;margin:0 0 8px 12px}
+.explain{display:none;color:#496477;font-size:14px;line-height:1.5;margin-top:6px}
+.showWhy .explain{display:block}
+.engine{display:grid;grid-template-columns:minmax(195px,0.9fr) 1.6fr;align-items:center;gap:12px 22px;padding:14px 18px;margin:15px 0;background:#f0f6f8;border-radius:9px}
+.engine label{margin:0;font-size:14px}
+.engine select,.engine input{display:block;margin-top:4px;width:100%;font-weight:400}
+.engineHelp{color:#446173;font-size:14px;line-height:1.65}
+.proxyConfig:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}
+.engineStatus{color:#875421;overflow-wrap:anywhere}
+.askLab .altActions{margin-top:28px;padding-top:16px;border-top:1px solid #dfebef}
+.columnAssist{padding:14px 0}
+.columnAssist summary{color:#006b63;cursor:pointer;font-weight:600}
+#whyKey{width:100%;display:block;margin-top:6px}
+#whyResult{white-space:pre-wrap;color:#174f56}
+#sendPreview strong{overflow-wrap:anywhere}
+#sendPreview pre{background:#f0f6f8;max-height:40vh;overflow:auto;padding:14px}
+.proposal{max-height:360px;margin:12px 0}
+.proposal th{position:sticky;top:0;background:#e9f2f5}
+.assistantReview .form label{color:#184f57;font-weight:600}
+.assistantReview .form input,.assistantReview .form select{font-weight:400}
+.askLab .row button,.engine select,.assistantReview .form select{white-space:normal}
+.hero .row{max-width:75%}
+button:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){
+ .engine,.proxyConfig:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .engine{padding:12px}
+ .why{float:none;margin:0 0 8px}
+ .hero .row{max-width:100%}
+ .hero .row button{padding:9px 11px}
+ .askLab .altActions{gap:6px}
+ .exampleList span{width:100%}
+}

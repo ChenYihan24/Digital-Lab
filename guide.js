@@ -14,23 +14,11 @@ function importOptions(){
  return '<div class="form setup"><label>项目名称<input id="quickName" value="'+esc(pending.title??pending.name.replace(/\.[^.]+$/,''))+'" oninput="pending.title=this.value"></label>'+
  '<label>你希望用这份表做什么？<select id="quickMode" onchange="pending.goal=this.value;showImportHint()"><option value="stats" '+(!sel?'selected':'')+'>统计与绘图</option><option value="train" '+(sel?'selected':'')+'>训练预测模型</option></select></label></div><div id="importHint">'+importHint()+'</div>'
 }
-function showImportHint(){$('importHint').innerHTML=importHint()}
+function showImportHint(){clearProposal();$('importHint').innerHTML=importHint()}
 function importHint(){
  return note(pending.goal==='train'?'下一步核对独立编号、验证分组、输入 X 和目标 Y。可选数值回归或类别预测。':'下一步核对分组和测量指标。配对数据还需指定个体与时间列。')
 }
-function trainingMap(head){
- const common=infer(head,[])
- let grouped=false
- return head.map((name,i)=>{
-  if(common[i]==='id')return 'id'
-  if(!grouped&&/^(实验批次|批次|批次编号|batch|batch[ _-]?id)$/i.test(name)){grouped=true;return 'g'}
-  if(head.includes('葡萄糖浓度 (g/L)')&&head.includes('细胞活率 (%)')){
-   if(name==='葡萄糖浓度 (g/L)')return 'x'
-   if(name==='细胞活率 (%)')return 'y'
-  }
-  return '-'
- })
-}
+function trainingMap(head,data=[]){return suggestTraining(head,data)}
 function mappingHint(){
  const missing=[['id','独立编号'],['x','输入 X'],['y','目标 Y']].filter(([k])=>!roles.includes(k)).map(a=>a[1])
  if(missing.length)return note('待指定用途：'+missing.join('、')+'。只把预测时已知的数值设为 X，其他列可忽略。',true)
