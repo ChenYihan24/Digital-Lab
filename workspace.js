@@ -32,7 +32,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.5.4 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.6.0 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -163,7 +163,11 @@ function validProfile(p){
 function validateBackup(x){
  if(x.format!=='DL3'||!Array.isArray(x.rounds)||!Number.isInteger(x.active)||!x.rounds[x.active])throw Error('备份格式错误')
  let profile=validProfile(x.profile)
- let rounds=x.rounds.map(r=>{
+ let rounds=x.rounds.map((r,i)=>{
+  if(r.selection!==undefined){
+   if(profile.mode!=='plan'||!i||!Array.isArray(r.selection)||!r.selection.length||r.selection.length>30||r.selection.some(a=>!Array.isArray(a)||a.some(v=>typeof v!=='string')))throw Error('轮次方案无效')
+   layout({...profile,iteration:String(i+1),selection:r.selection,budget:String(r.selection.length)})
+  }
   if(!['label','goal','finding','next','source','limit'].every(k=>typeof r[k]==='string')||!['h','rows','units','roles','files'].every(k=>Array.isArray(r[k]))||r.h.length!==r.roles.length||r.h.length!==r.units.length||[...r.h,...r.roles,...r.units].some(v=>typeof v!=='string'))throw Error('轮次数据不完整')
   if(r.rows.length){
    if(r.rows.some(a=>!Array.isArray(a)||a.length!==r.h.length||a.some(v=>typeof v!=='string')))throw Error('记录格式错误')

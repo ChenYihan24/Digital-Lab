@@ -5,7 +5,7 @@ function chooseCards(opts,info,fn){
  return '<div class="choices">'+Object.keys(opts).map((key,i)=>'<button onclick="'+fn+'(\''+key+'\')"><small>0'+(i+1)+'　↗</small><strong>'+opts[key]+'</strong><span>'+info[key]+'</span></button>').join('')+'</div>'
 }
 function start(mode){draft={mode};stage=1;go(0)}
-function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
+function selectKind(kind){draft=initial(draft.mode,kind);if(draft.mode==='plan')draft.design='maximin';stage=2;go(0)}
 function changeDraft(k,v){
  draft[k]=v
  if(k==='readings'&&assistantDraft?.p===draft)assistantDraft.readingsEdited=true
@@ -13,7 +13,7 @@ function changeDraft(k,v){
   draft.conditions='1'
   $('d_conditions').value='1'
  }
- if(['count','times','conditions','perCondition','blocks','readings','budget'].includes(k)){
+ if(['levels','exclude','count','times','conditions','perCondition','blocks','readings','budget'].includes(k)){
   if(assistantDraft?.p===draft&&k!=='budget'&&k!=='readings'){
    assistantDraft.countEdited=true
    if($('countTip'))$('countTip').innerHTML=countHint(assistantDraft)
@@ -22,7 +22,7 @@ function changeDraft(k,v){
  }
 }
 function repeatMessage(p){
- if(p.mode==='plan'&&(!p.budget||!p.times))return '请填写组合数和每种组合的独立重复数。'
+ if(p.mode==='plan'&&(!p.levels||!p.times))return '请填写搜索空间和独立重复数。'
  try{
   const {k,n,batches,reads,count,paired}=repeatDesign(p)
   if(!count)return '例如，4 个条件 × 3 个独立重复 × 5 张图像，得到 12 个样本、60 条明细。'
@@ -72,7 +72,7 @@ function questionnaire(){
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
  (p.schema?'<div class="note">沿用已有表头　'+esc(JSON.parse(p.schema).join('、'))+'</div>':field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
  field('rounds','计划轮次（选填，可后续增加）','待定','number')+
- (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
+ (isPlan?planSettings(p):
  
  (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select>'+fieldHelp('target')+'</label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
  field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
@@ -83,6 +83,9 @@ function questionnaire(){
 function previewProject(){
  try{
   for(let k of Object.keys(draft))draft[k]=draft[k].trim()
+  if(draft.mode==='plan'){
+   draft.name||='配方探索';draft.outputs||='评分';draft.question||='如何在预算内覆盖不同因素水平？';draft.times||='1'
+  }
   if(!draft.name||!draft.question)throw Error('请填写项目名称和研究问题')
   structureCheck(draft);layout(draft);stage=3;go(0)
  }catch(e){toast(e.message)}
@@ -97,17 +100,17 @@ function detailPreview(p,preview){
  '<details><summary>预览明细表</summary><div class="scroll">'+table(cols.map(esc),raw.slice(0,6).map(r=>r.map(esc)))+'</div></details>'+
  (preview?'':button('下载图像与读数明细 CSV','downloadDetails()',true))+'</section>'
 }
-function downloadDetails(){saveFile('DigitalLab-'+profile.mode+'-details.csv',csv(detailRows(profile)))}
+function downloadDetails(){saveFile('DigitalLab-'+profile.mode+'-details.csv',csv(detailRows(activeDesign())))}
 function review(p,preview=false){
  const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
  const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
  return card((preview?(assistantDraft?.p===p?'第 3 步　确认项目 · ':'04　确认项目 · '):'')+esc(p.name),'<p>'+esc(p.question)+'</p><div class="compact">'+details+'</div>'+note(tips(p))+
- (plan?'<h2>首轮候选条件</h2><p>排除后可选 '+plan.available+' 组，选取 '+plan.picked.length+' 组，每组 '+esc(p.times)+' 次独立重复。按归一化数值距离与类别差异分散选点，再打乱执行顺序。</p>'+
- (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
- table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
- note('预览最多 30 行。请人工复核相容性、对照与批次安排，完整顺序见 CSV。首轮方案只追求覆盖，未使用预测模型。'):'')+
+ (plan?planReview(p,plan,preview)+
+ (!p.selection&&plan.missed.length?'<details><summary>本轮未覆盖 '+plan.missed.length+' 个因素水平</summary><p>'+esc(plan.missed.join('、'))+'</p></details>':'')+
+ '<div class="scroll">'+table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+'</div>'+
+ note('预览最多 30 行。请复核可行性、对照与批次安排，完整顺序见 CSV。'+(p.selection?'':'首轮按空间覆盖选点。导入结果后，进入「实验优化」查看高斯过程推荐。')):'')+
  detailPreview(p,preview)+'<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
- row(preview?button('修改回答','stage=2;go(0)')+button('创建项目并生成模板','createProject()',true):button('下载记录模板 CSV','downloadTemplate()',true)+link('导入结果',3)+button('复制并修改问卷','draft={...profile};stage=2;go(0)')+(plan?button('转为分组分析项目','followPlan()'):'')))
+ row(preview?button('修改回答','stage=2;go(0)')+button('创建项目并生成模板','createProject()',true):button('下载记录模板 CSV','downloadTemplate()',true)+link('导入结果',3)+button('复制并修改问卷','draft={...profile};stage=2;go(0)')+(plan&&rows.length?link('高斯过程选点',5):'')+(plan?button('转为分组分析项目','followPlan()'):'')))
 }
 function followPlan(){
  let a=layout(profile)
@@ -115,7 +118,7 @@ function followPlan(){
  stage=2;go(0)
 }
 function createProject(){newBook(draft)}
-function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(profile)))}
+function downloadTemplate(){saveFile('DigitalLab-'+profile.mode+'.csv',csv(templateRows(activeDesign())))}
 const iconPaths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M2 6V4h8l2 3h10v13H2z M2 10h20','M8 3h8 M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3 M8 14h8','M3 4h18v16H3z M3 9h18 M3 14h18 M9 9v11','M3 20V4 M3 20h18 M6 15l5-6 4 3 6-8','M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2','M5 3h10l4 4v14H5z M9 11h6M9 15h6M15 3v5h4','M3 20h18 M6 16V9 M12 16V4 M18 16v-5']
 function labIcon(i){return '<svg aria-hidden="true" class="taskIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[i]+'"/></svg>'}
 let studyNote=''
@@ -141,7 +144,7 @@ function landing(){
  return '<circle cx="'+(10+c*20)+'" cy="'+(6+r*14)+'" r="4.7" stroke="#9fe6df" stroke-opacity=".48" fill="#71e4c8" fill-opacity="'+(level>7?.86:level>4?.35:.06)+'"/>'
  }).join('')+'</svg>'
  const recent=books.slice(0,3).map((b,i)=>'<button class="recent" onclick="enter(books['+i+'],undefined,0)"><strong>'+esc(b.profile.name)+'</strong><span>'+esc(modes[b.profile.mode])+' · '+b.rounds.length+' 轮　→</span></button>').join('')
- const tasks=['stats','train','plan'].map((k,i)=>'<button onclick="start(\''+k+'\')">'+labIcon([8,4,2][i])+'<b aria-hidden="true">↗</b><strong>'+modes[k]+'</strong><span>'+['比较处理组，查看分布和缺失值。','按批次验证分类或回归模型。','选择因素水平，生成首轮实验表。'][i]+'</span></button>').join('')
+ const tasks=['stats','train','plan'].map((k,i)=>'<button onclick="start(\''+k+'\')">'+labIcon([8,4,2][i])+'<b aria-hidden="true">↗</b><strong>'+modes[k]+'</strong><span>'+['比较处理组，查看分布和缺失值。','按批次验证分类或回归模型。','输入范围，首轮分散选点，回填后逐轮优化。'][i]+'</span></button>').join('')
  return '<div class="home"><div class="topline"><h1>研究工作台</h1><button class="plain" onclick="go(1)">'+(recent?'全部项目（'+books.length+'）':'打开项目或恢复备份')+' →</button></div>'+
  (recent?'<section class="resume"><h2>继续实验</h2>'+recent+'</section>':'')+
  '<div class="launch"><section class="composer"><h2><label for="researchNote">一句话建项目</label></h2><p>写下研究问题，先生成问卷草稿，核对后再创建。</p>'+
@@ -150,7 +153,7 @@ function landing(){
  '<div class="runline"><button class="plain" onclick="startFromNote(false)">切换解析方式</button>'+button('生成问卷草稿 →','startFromNote(true)',true)+'</div></section>'+
  '<section class="upload" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="event.preventDefault();this.classList.remove(\'over\');const f=event.dataTransfer.files[0];if(f){directStart();readSheet(f,true)}">'+wells+'<h2>已有实验数据？</h2><p>拖入表格，或从本机选择文件</p><button onclick="$(\'homeFile\').click()">直接导入 Excel</button><input id="homeFile" type="file" hidden accept=".csv,.tsv,.xlsx" onchange="const f=this.files[0];if(f){directStart();readSheet(f,true)}"><span>XLSX、CSV、TSV · 最大 8 MB</span></section></div>'+
  '<div class="libraryLine"><h2>手动建项目</h2><button class="plain" onclick="openAssistant()">项目助手 →</button></div><div class="tasks">'+tasks+'</div>'+
- '<div class="samples"><strong>用模拟数据练习</strong><button class="plain" onclick="startPractice()">活率预测跟练</button><button class="plain" onclick="example()">微球制备示例</button></div><p class="privacy">默认离线解析。项目保存在当前浏览器，换设备或网址前请备份。云端助手仅在你确认后发送描述或列名。</p></div>'
+ '<div class="samples">'+button('只填范围，推荐首轮','quickSpace()')+'<strong>用模拟数据练习</strong><button class="plain" onclick="startPractice()">活率预测跟练</button><button class="plain" onclick="example()">微球制备示例</button><button class="plain" onclick="gpPractice()">高斯过程选点示例</button></div><p class="privacy">默认离线解析。项目保存在当前浏览器，换设备或网址前请备份。云端助手仅在你确认后发送描述或列名。</p></div>'
 }
 function profileChoice(){stage=-1;go(0)}
 function example(){
@@ -182,7 +185,8 @@ function guidedView(i){
  if(i===3&&!profile&&!rows.length)return dropZone(true)
  if(!profile&&!rows.length)return card('从研究目的开始',link('填写项目问卷 →',0,true)+link('已有项目',1))
  if(!profile)return i===2?card('示例项目',button('为我的研究定制模板','profileChoice()',true)):null
- if(i===2||i===5&&profile.mode==='plan')return review(profile)+row(link('查看实验时间线',0)+button('复制为空白项目','cloneProject(book)'))
+ if(i===5&&profile.mode==='plan')return gpPage()
+ if(i===2)return review(activeDesign())+row(link('查看实验时间线',0)+button('复制为空白项目','cloneProject(book)'))
  if(i===0)return card(esc(project),'<small>'+modes[profile.mode]+'　 /　'+kinds[profile.kind]+'</small><p>'+esc(profile.question)+'</p>'+row(link('查看模板',2)+link('导入表格',3,true)+(rows.length?(profile.mode==='train'&&!confirmed&&!result?'':link('分析 '+rows.length+' 条记录',4)):'')+button('新建项目','profileChoice()')))+timeline()+
  (rows.length?card('数据预览 · '+esc(source),table(h.map(esc),rows.slice(0,5).map(r=>r.map(esc)))):note(tips(profile)))
  if(i===5&&profile.mode==='stats')return card('当前任务为描述性分析',link('查看汇总',4)+button('规划新实验','start(\'plan\')',true))

@@ -10,39 +10,90 @@ function initial(mode,kind){
  other:['独立样本','','处理组','','','','']
  }[kind]
  return {mode,kind,unit,features,group,outputs:mode==='train'?splitFields(outputs)[0]||'':outputs,context,levels,
- question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',conditions:'',perCondition:'',blocks:'',readings:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
+ design:'legacy',question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',conditions:'',perCondition:'',blocks:'',readings:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
 }
 function integer(text,max,label){
  let n=Number(text)
  if(!Number.isInteger(n)||n<1||n>max)throw Error(label+'应为 1–'+max+' 的整数')
  return n
 }
-function combinations(p){
+// A finite, reproducible grid is shared by design, data validation and GP inference.
+function searchSpace(p){
  const factors=p.levels.split('\n').filter(s=>s.trim()).map(s=>{
-  let m=s.match(/^([^:：]+)[:：](.+)$/)
-  if(!m)throw Error('每行按“因素名：水平1,水平2”填写')
-  const values=splitFields(m[2])
-  if(!m[1].trim()||values.length<2||new Set(values).size!==values.length)throw Error('每个因素至少需要两个不同的水平')
-  let nums=values.map(Number),min=Math.min(...nums),span=Math.max(...nums)-min
-  const numeric=nums.every(Number.isFinite)
-  if(numeric&&new Set(nums).size!==nums.length)throw Error('同一因素含数值重复的水平')
-  return {name:m[1].trim(),values,scaled:numeric?nums.map(v=>(v-min)/span):null}
+  const m=s.match(/^([^:：]+)[:：](.+)$/)
+  if(!m||!m[1].trim())throw Error('每行填写因素名和范围，例如 温度 (℃)：20..40')
+  const name=m[1].trim(),spec=m[2].trim()
+  if(spec.includes('..')||/[~～至]/.test(spec)&&!/[，,]/.test(spec)){
+   const parts=spec.split(/(?:\.\.|[~～至@])/).map(x=>x.trim()),[lo,hi,step]=parts.map(Number)
+   if(![2,3].includes(parts.length)||parts.some(x=>!x||!Number.isFinite(+x))||!(hi>lo)||!Number.isFinite(hi-lo)||step!==undefined&&!(step>0))throw Error(name+' 范围应从小到大，示例 0..10 或 0..10@2')
+   const count=step?Math.floor((hi-lo)/step+1e-10)+1:0
+   if(step&&(!Number.isFinite(count)||count<2||count>10000))throw Error(name+' 请调整步长，至少 2 个水平，最多 10000 个')
+   return {name,lo,hi,step,count}
+  }
+  const values=splitFields(spec)
+  if(values.length<2||new Set(values).size!==values.length)throw Error('每个因素至少需要两个不同的水平')
+  return {name,values,count:values.length}
  })
  if(!factors.length||factors.length>10)throw Error('请填写 1–10 个因素')
+ if(new Set(factors.map(f=>f.name)).size!==factors.length)throw Error('因素名不能重复')
+ const fixed=factors.reduce((n,f)=>n*(f.count||1),1),auto=factors.filter(f=>!f.count).length
+ const levels=auto?Math.min(11,Math.floor((10000/fixed)**(1/auto)+1e-10)):1
+ if(levels<2&&auto||fixed*levels**auto>10000)throw Error('候选组合超过 10000，请减少因素或水平')
+ for(const f of factors){
+  if(!f.values)f.values=Array.from({length:f.count||levels},(_,j)=>{
+   const v=f.step?f.lo+j*f.step:j===levels-1?f.hi:f.lo+(f.hi-f.lo)*(j/(levels-1))
+   return String(+Math.min(f.hi,v).toPrecision(14))
+  })
+  const nums=f.values.map(Number)
+  if(nums.every(Number.isFinite)){
+   const min=Math.min(...nums),span=Math.max(...nums)-min
+   if(new Set(nums).size!==nums.length||!Number.isFinite(span))throw Error(f.name+' 数值重复或跨度异常，请调整单位')
+   f.scaled=nums.map(v=>(v-min)/span)
+  }
+ }
  const total=factors.reduce((n,f)=>n*f.values.length,1)
- if(total>10000)throw Error('候选组合超过 10000，请减少因素或水平')
  let all=[[]]
  for(let f of factors)all=all.flatMap(row=>f.values.map((_,j)=>row.concat(j)))
  const decode=r=>r.map((j,i)=>factors[i].values[j])
- const excluded=p.exclude.split('\n').filter(v=>v.trim()).map(splitFields)
- for(let x of excluded)if(x.length!==factors.length||x.some((v,i)=>!factors[i].values.includes(v)))throw Error('排除项需按因素顺序写出完整且有效的组合')
- all=all.filter(r=>!excluded.some(x=>decode(r).every((v,i)=>v===x[i])))
- let n=integer(p.budget,Math.min(250,all.length),'不同组合数'),times=integer(p.times,50,'每组合独立重复数')
+ const encode=vals=>vals.length===factors.length?vals.map((v,i)=>{
+  const f=factors[i]
+  return f.scaled&&String(v??'').trim()?f.values.findIndex(x=>+x===+v):f.values.indexOf(v)
+ }):[]
+ const banned=new Set()
+ for(const line of p.exclude.split('\n').filter(v=>v.trim())){
+  const r=encode(splitFields(line))
+  if(!r.length||r.includes(-1))throw Error('排除项需按因素顺序填写网格中的完整组合')
+  banned.add(r.join())
+ }
+ all=all.filter(r=>!banned.has(r.join()))
+ if(!all.length)throw Error('已排除全部候选组合')
+ const dist=(a,b)=>a.reduce((s,j,i)=>{let f=factors[i];return s+(f.scaled?(f.scaled[j]-f.scaled[b[i]])**2:Number(j!==b[i]))},0)
+ return {all,factors,dist,decode,encode,total}
+}
+function designBudget(space){
+ const k=space.all.length
+ return Math.min(k>3?k-1:k,Math.max(4,2*space.factors.length+1))
+}
+function combinations(p){
+ const space=searchSpace(p),{all,decode,encode,dist,factors,total}=space
+ const n=integer(p.budget||designBudget(space),Math.min(250,all.length),'不同组合数'),times=integer(p.times,50,'每组合独立重复数')
  if(n*times>5000)throw Error('总记录数超过 5000')
  const pool=all.map(r=>({r,d:Infinity})),picked=[]
- const dist=(a,b)=>a.reduce((s,j,i)=>{let f=factors[i];return s+(f.scaled?(f.scaled[j]-f.scaled[b[i]])**2:Number(j!==b[i]))},0)
- // Keep a specified control, then greedily maximize distance to the nearest chosen condition.
- let first=p.reference.trim()?all.findIndex(r=>JSON.stringify(decode(r))===JSON.stringify(splitFields(p.reference))):0
+ const specified=p.reference.trim()?encode(splitFields(p.reference)).join():null
+ let first=specified!==null?all.findIndex(r=>r.join()===specified):0
+ if(specified===null&&p.design==='maximin'){
+  let min=Infinity
+  all.forEach((r,i)=>{
+   const v=r.reduce((s,j,k)=>s+(factors[k].scaled?(factors[k].scaled[j]-.5)**2:0),0)
+   if(v<min){first=i;min=v}
+  })
+ }
+ let spacing=Infinity
+ if(p.selection){
+  const allowed=new Set(all.map(r=>r.join()))
+  if(!Array.isArray(p.selection)||p.selection.length!==n||new Set(p.selection.map(r=>Array.isArray(r)?encode(r).join():'')).size!==n)throw Error('推荐组合有重复或缺失')
+  for(const r of p.selection)if(!allowed.has(encode(r).join()))throw Error('推荐组合超出候选空间')
+ }
  if(first<0)throw Error('必选组合无效或已排除')
  let use=factors.map(f=>f.values.map(()=>0))
  while(picked.length<n){
@@ -54,24 +105,26 @@ function combinations(p){
     if(d>high||d===high&&penalty<cost){best=idx;high=d;cost=penalty}
    })
   }
+  if(p.selection){const key=encode(p.selection[picked.length]).join();best=pool.findIndex(o=>o.r.join()===key)}
+  spacing=Math.min(spacing,pool[best].d)
   const r=pool.splice(best,1)[0].r
   picked.push(decode(r));r.forEach((j,i)=>use[i][j]++)
   for(let obj of pool)obj.d=Math.min(obj.d,dist(r,obj.r))
  }
  let runs=[]
- for(let rep=1;rep<=times;rep++)picked.forEach((r,j)=>runs.push(['C'+(j+1),rep,...r]))
+ for(let rep=1;rep<=times;rep++)picked.forEach((r,j)=>runs.push([(p.iteration?'R'+p.iteration+'-':'')+'C'+(j+1),rep,...r]))
  let seed=2026
  for(let i=runs.length-1;i>0;i--){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0
   let j=Math.floor(seed/4294967296*(i+1));[runs[i],runs[j]]=[runs[j],runs[i]]
  }
- return {total,available:all.length,runs,picked,names:factors.map(f=>f.name),missed:factors.flatMap((f,i)=>f.values.filter((_,j)=>!use[i][j]).map(v=>f.name+' '+v))}
+ return {total,spacing:Math.sqrt(spacing),grid:factors.map(f=>f.values.length),available:all.length,runs,picked,names:factors.map(f=>f.name),missed:factors.flatMap((f,i)=>f.values.filter((_,j)=>!use[i][j]).map(v=>f.name+' '+v))}
 }
 // Observation IDs stay unique in the analysis table. Only the detail table repeats them.
 const readingColumn='图像或读数序号'
 function repeatDesign(p){
  const plan=p.mode==='plan',paired=['paired','long'].includes(p.structure)
- const k=plan?integer(p.budget,250,'组合数'):!paired&&p.conditions?integer(p.conditions,5000,'条件数'):0
+ const k=plan?integer(p.budget||designBudget(searchSpace(p)),250,'组合数'):!paired&&p.conditions?integer(p.conditions,5000,'条件数'):0
  const n=plan?integer(p.times,50,'独立重复数'):!paired&&p.perCondition?integer(p.perCondition,5000,'独立重复数'):1
  const batches=k&&!plan&&p.blocks?integer(p.blocks,5000,'批次数'):1
  const reads=p.readings?integer(p.readings,5000,'图像或读数的数量'):1
@@ -103,7 +156,7 @@ function layout(p){
 function templateRows(p){
  const {head,plan,count}=layout(p)
  return [head,...Array.from({length:count},(_,i)=>{
-  const r=['S'+String(i+1).padStart(3,'0'),'','',...(plan?plan.runs[i]:[])]
+  const r=[(p.iteration?'R'+p.iteration+'-':'')+'S'+String(i+1).padStart(3,'0'),'',p.iteration||'',...(plan?plan.runs[i]:[])]
   return r.concat(Array(head.length-r.length).fill(''))
  })]
 }

@@ -23,9 +23,9 @@ const helpText={
  context:'可用文件名等字段追溯原始记录，默认不作为模型输入。没有可留空。',
  subject:'同一个体不同时间点共用相同的个体编号，平台据此配对。',
  axis:'指定区分各次测量的列，例如时间点。分析时还可以调整参照顺序。',
- budget:'要测试的不同组合数，不含重复。不得超过排除后可选的组合数。',
+ budget:'留空时按因素数推荐首轮组合数，不含重复。不得超过排除后可选的组合数。',
  times:'每种组合需要几次独立实验。总记录数为组合数乘以独立重复数。',
- levels:'每行填写一个因素及允许的水平。请自行确认可行范围，平台仅在列出的水平中选择。',
+ levels:'每行填写一个因素及范围或水平，例如 0..10@2 表示步长 2。平台只在可行网格内选点。',
  reference:'需要保留的对照，按因素顺序填写完整组合。没有可留空。',
  exclude:'列出不可行的完整组合，每行一个，按因素顺序填写。没有可留空。'
 }
@@ -133,6 +133,7 @@ function parseStudy(raw){
  const type=mixed?'':independent?'independent':/技术重复|复测|重复测量同一/.test(t)?'technical':''
  p.times=type==='independent'&&repeats?String(repeats):''
  if(mode==='plan'){
+  p.design='maximin'
   p.features='';p.levels=t.split(/[;。\n]/).map(x=>x.match(/(?:^|,)\s*([^,:]{1,16}):\s*([^:]+)$/)).filter(m=>m&&/[,、]/.test(m[2])).map(m=>m[1].trim()+': '+m[2].replace(/、/g,',')).join('\n')
   p.budget=String(numberIn(t,'#\\s*(?:种|个|组)?(?:不同)?组合')||'')
  }

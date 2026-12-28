@@ -38,6 +38,7 @@ function stepGuide(i){
   return guideLine(['选择表格','核对字段','分析结果'],0,pending?'核对表头后创建项目，原表会作为附件保留。':'选择表格后，可直接建统计或预测项目。')
  if(!book||stage||![0,2,3,4,5,7].includes(i))return ''
  const train=profile.mode==='train',plan=profile.mode==='plan'
+ if(plan&&rows.length&&!pending)return guideLine(['确认设计','回填结果','查看统计','下一轮选点'],i===5?3:i===4||i===7?2:1,i===5?'仅推荐可行网格内尚未测量的组合。':'核对结果后，查看每个候选点的预测和不确定性。',i===5?link('核对数据',3):link('高斯过程选点 →',5,true))
  const steps=[profile.schema?'选择表格':'准备模板','核对字段',train?'训练验证':'统计绘图',train?'试算与报告':'导出结果']
  let at=0,tip='',action=''
  if(i===2){tip=plan?'检查组合和重复次数，下载后再记录测量结果。':'可下载空表记录数据，已有结果可直接导入。'}

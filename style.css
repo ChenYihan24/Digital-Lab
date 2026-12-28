@@ -221,3 +221,22 @@ main .route{padding:14px}main .askLab{padding:16px}
 .readingPreview summary{cursor:pointer;color:#08645e;font-weight:600}
 .readingPreview table{white-space:nowrap}
 @media(max-width:540px){.repeatBox .form:first-of-type{grid-template-columns:1fr}.repeatBox input{min-width:0}}
+
+.spaceSetup{grid-column:1/-1;min-width:0;margin:8px 0;border-block:1px solid #d5e2e6;padding:18px 0}
+.spaceSetup textarea{font-variant-numeric:tabular-nums;line-height:1.6}
+.spaceSetup p,.gpMethod p,#gpOutput p{line-height:1.75;max-width:74em}
+.gpControls{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));margin:20px 0}
+.gpControls label[hidden]{display:none}
+.gpControls label,.gpControls input,.gpControls select{min-width:0}
+.gpSummary{color:#075a51;background:#e6f5f0;padding:12px 16px;border-radius:7px;font-weight:600}
+.gpTable{font-variant-numeric:tabular-nums;margin-block:14px}
+.gpTable th,.gpTable td{padding:11px 14px;text-align:right}
+.gpTable td:first-child,.gpTable th:first-child{position:sticky;left:0;background:#f0f6f7;text-align:left}
+.gpTable b,.gpMethod summary{color:#075f56}
+.gpMethod{margin:22px 0;padding:15px 0;border-block:1px solid #d5e2e6}
+.gpMethod summary{cursor:pointer;font-weight:600}
+.sigma{display:inline-block;vertical-align:middle;width:64px;margin-right:10px;background:#dce8ed;border-radius:4px;overflow:hidden}
+.sigma i{display:block;height:7px;background:#087c70}
+#gpOutput .topline{margin:18px 0 8px}
+#gpOutput .topline h3{margin:0}
+@media(max-width:620px){.gpTable th,.gpTable td{padding:9px 8px}.sigma{width:34px}.gpControls{gap:10px}.gpSummary{font-size:14px}.spaceSetup .form{grid-template-columns:1fr}}

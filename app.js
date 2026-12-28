@@ -119,7 +119,7 @@ function go(i){
  page=i;$('menu').innerHTML=names.map((n,j)=>'<button '+(i===j?'class="on" aria-current="page"':'')+' onclick="'+(j===0?'stage=0;pending=null;':'')+'go('+j+')">'+labIcon(j)+n+'</button>').join('')
  if(innerWidth<=950)$('menu').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
  $('project').textContent=(book?project:'研究项目')+'　⌄';$('crumb').textContent='Digital Lab　 /　'+names[i]
- $('content').innerHTML=stepGuide(i)+(i?'<h1>'+names[i]+'</h1>'+(source&&i!==1&&i!==6?'<p>'+esc(source)+'</p>':''):'')+view(i);window.scrollTo(0,0)
+ $('content').innerHTML=stepGuide(i)+(i?'<h1>'+names[i]+'</h1>'+(source&&i!==1&&i!==6?'<p>'+esc(source)+'</p>':''):'')+view(i);if(i===5&&profile?.mode==='plan'&&rows.length)gpRefresh();else gpSession=null;window.scrollTo(0,0)
 }
 function saveDemo(){
  let p={...initial('train','material'),name:project,question:'示例数据分析',unit:'制备',features:h.slice(2,5).join(','),outputs:h[col('y')]||h[5],target:cls?'cls':'reg'}
