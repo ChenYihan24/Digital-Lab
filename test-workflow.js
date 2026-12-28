@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm')
-const html=fs.readFileSync('index.html','utf8'),code=html.split('<script>')[1].split('</script>')[0]
+const html=fs.readFileSync('classic.html','utf8'),code=html.split('<script>')[1].split('</script>')[0]
 const suite=async function(){
  function ok(condition,label){if(!condition)throw Error(label)}
  const verify=()=>{

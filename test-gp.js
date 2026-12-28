@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const script=fs.readFileSync('classic.html','utf8').split('<script>')[1].split('</script>')[0]
 const run=async function(){
  const p={...initial('plan','other'),outputs:'评分',design:'maximin',levels:'A：0..10\nB：-1..1@0.5',times:'2',readings:'3'}
  const S=searchSpace(p)

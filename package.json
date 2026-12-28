@@ -1,8 +1,10 @@
 {
   "name": "digital-lab",
   "private": true,
-  "version": "0.6.0",
+  "version": "1.0.0",
   "scripts": {
+    "build": "node build.js",
+    "test": "node build.js && node test-v1.js",
     "start": "node server.cjs",
     "dev": "node server.cjs"
   }

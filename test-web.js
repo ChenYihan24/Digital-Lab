@@ -1,6 +1,6 @@
 // Smoke-test the built page on WebViews without optional browser APIs.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
+const script=fs.readFileSync('classic.html','utf8').split('<script>')[1].split('</script>')[0]
 async function run(wechat,stalled){
  const nodes={},events={},site='https://chenyihan24.github.io'
  let request={},closed=false
