@@ -1,0 +1,40 @@
+const assert=require('node:assert/strict')
+const {initial,layout,templateRows,repeatDesign,detailRows,collapseReadings}=require('./planner')
+const {normalize}=require('./import')
+const p={...initial('stats','other'),name:'练习',outputs:'评分',conditions:'4',perCondition:'3',readings:'5'}
+const [head,...raw]=normalize(detailRows(p))
+assert.equal(layout(p).count,12)
+assert.equal(raw.length,60)
+assert.equal(new Set(raw.map(row=>row[0])).size,12)
+assert.deepEqual(raw.slice(0,5).map(row=>row.at(-1)),['1','2','3','4','5'])
+assert.deepEqual(raw[15].slice(-3),['C2','1','1'])
+raw.forEach((r,i)=>{r[3]=r.at(-3);r[4]=String([1,2,3,4,10][i%5])})
+const result=collapseReadings(p,head,raw,'mean')
+assert.equal(result.length,13)
+assert.deepEqual(result[0],templateRows(p)[0])
+assert.equal(result[1][4],'4')
+assert.equal(collapseReadings(p,head,raw,'median')[1][4],'3')
+assert.equal(collapseReadings(p,head,raw.slice(1),'mean')[1][4],'4.75')
+assert.throws(()=>collapseReadings(p,head,[raw[0],raw[0]],'mean'),/重复/)
+const bad=raw.map(r=>r.slice());bad[1][3]='别组'
+assert.throws(()=>collapseReadings(p,head,bad,'mean'),/不一致/)
+assert.throws(()=>repeatDesign({...p,perCondition:'0'}),/整数/)
+assert.throws(()=>repeatDesign({...p,readings:'2.5'}),/整数/)
+assert.throws(()=>repeatDesign({...p,readings:'450'}),/5000/)
+const im={...initial('train','image'),conditions:'2',perCondition:'2',readings:'3',blocks:'2',target:'cls'}
+const [ih,...ir]=normalize(detailRows(im))
+assert.equal(ir.length,24);assert.equal(ir[12][1],'B02')
+ir.forEach((r,i)=>{r[3]=String(i+1);r[6]='img'+i;r[ih.indexOf(im.outputs)]='A'})
+const together=collapseReadings(im,ih,ir,'mean')
+assert.equal(together[1][3],'2');assert.equal(together[1][6],'img0 | img1 | img2')
+ir[1][ih.indexOf(im.outputs)]='B'
+assert.throws(()=>collapseReadings(im,ih,ir,'mean'),/不一致/)
+const plan={...initial('plan','material'),budget:'3',times:'2',readings:'4'}
+assert.equal(detailRows(plan).length,25)
+assert.equal(templateRows(plan).length,7)
+const pair={...p,structure:'paired',subject:'个体',axis:'时间',count:'12',readings:'2'}
+assert.equal(detailRows(pair).length,25)
+const [ph,...pr]=normalize(detailRows(pair))
+pr[1][ph.indexOf('时间')]='D1';pr[0][ph.indexOf('时间')]='D2'
+assert.throws(()=>collapseReadings(pair,ph,pr,'mean'),/不一致/)
+console.log('Repeat design, technical summaries, paired, plan and validation passed')

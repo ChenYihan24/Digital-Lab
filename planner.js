@@ -10,7 +10,7 @@ function initial(mode,kind){
  other:['独立样本','','处理组','','','','']
  }[kind]
  return {mode,kind,unit,features,group,outputs:mode==='train'?splitFields(outputs)[0]||'':outputs,context,levels,
- question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
+ question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',conditions:'',perCondition:'',blocks:'',readings:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
 }
 function integer(text,max,label){
  let n=Number(text)
@@ -67,6 +67,20 @@ function combinations(p){
  }
  return {total,available:all.length,runs,picked,names:factors.map(f=>f.name),missed:factors.flatMap((f,i)=>f.values.filter((_,j)=>!use[i][j]).map(v=>f.name+' '+v))}
 }
+// Observation IDs stay unique in the analysis table. Only the detail table repeats them.
+const readingColumn='图像或读数序号'
+function repeatDesign(p){
+ const plan=p.mode==='plan',paired=['paired','long'].includes(p.structure)
+ const k=plan?integer(p.budget,250,'组合数'):!paired&&p.conditions?integer(p.conditions,5000,'条件数'):0
+ const n=plan?integer(p.times,50,'独立重复数'):!paired&&p.perCondition?integer(p.perCondition,5000,'独立重复数'):1
+ const batches=k&&!plan&&p.blocks?integer(p.blocks,5000,'批次数'):1
+ const reads=p.readings?integer(p.readings,5000,'图像或读数的数量'):1
+ const count=k?k*n*batches:p.count?integer(p.count,5000,'记录行数'):0
+ if(!paired&&!k&&(p.blocks||p.perCondition))throw Error('请填写每批条件数。只有一个条件时填 1。')
+ if(count>5000)throw Error('样本记录超过 5000 行，请减少条件或重复数')
+ if(count*reads>5000)throw Error('明细超过 5000 行，请按批次拆分项目或使用样本汇总表')
+ return {k,n,batches,reads,count,paired}
+}
 function layout(p){
  const plan=p.mode==='plan'?combinations(p):null
  const output=splitFields(p.outputs),meta=splitFields(p.context).filter(v=>v!==p.batch&&v!==p.unit+'编号'),features=splitFields(p.features)
@@ -81,7 +95,8 @@ function layout(p){
  let head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
  if(['paired','long'].includes(p.structure))for(const v of [p.subject,p.axis])if(v&&!head.includes(v))head.push(v)
  if(head.length>80||new Set(head).size!==head.length||head.some(x=>/^[=+@-]/.test(x)))throw Error('列名须唯一且不以公式符开头，最多 80 列。请检查是否重复填写同一字段')
- const count=p.schema?0:plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
+ const {count,reads,k}=repeatDesign(p)
+ if(reads>1||k&&!plan)detailHeader(p,head)
  if(p.rounds)integer(p.rounds,5000,'实验轮次')
  return {head,plan,output,count,features,meta}
 }
@@ -91,6 +106,69 @@ function templateRows(p){
   const r=['S'+String(i+1).padStart(3,'0'),'','',...(plan?plan.runs[i]:[])]
   return r.concat(Array(head.length-r.length).fill(''))
  })]
+}
+function detailHeader(p,head){
+ const added=[...(p.mode!=='plan'&&p.conditions&&!['paired','long'].includes(p.structure)?['条件序号','独立重复序号']:[]),readingColumn]
+ const cols=[...head,...added]
+ if(cols.length>80||new Set(cols).size!==cols.length)throw Error('明细表需预留条件序号、独立重复序号和图像或读数序号，合计不能超过 80 列')
+ return cols
+}
+function detailRows(p){
+ const [head,...sample]=templateRows(p),cols=detailHeader(p,head)
+ const {k,n,batches,reads}=repeatDesign(p)
+ return [cols,...sample.flatMap((row,i)=>{
+  const out=[...row]
+  if(k&&p.mode!=='plan'){
+   if(batches>1)out[1]='B'+String(1+Math.floor(i/(n*k))).padStart(2,'0')
+   out.push('C'+(1+Math.floor(i/n)%k),i%n+1)
+  }
+  return Array.from({length:reads},(_,j)=>[...out,j+1])
+ })]
+}
+function collapseReadings(p,head,data,method){
+ const {head:base,meta}=layout(p)
+ const id=head.indexOf(p.unit+'编号'),seq=head.indexOf(readingColumn)
+ if(p.schema||id<0||seq<0||base.some(c=>!head.includes(c)))throw Error('请使用该项目的明细模板，保留样本编号和全部原始列')
+ const extra=head.filter(c=>!base.includes(c)&&!['条件序号','独立重复序号',readingColumn].includes(c))
+ if(extra.length)throw Error('明细表含模板外的列，请先核对「'+extra[0]+'」')
+ if(!['mean','median'].includes(method))throw Error('请选择同一样本内的汇总方式')
+ const groups=new Map(),measure=new Set(readingMeasures(p))
+ for(const r of data){
+  const key=r[id],idx=Number(r[seq])
+  if(!key||!Number.isSafeInteger(idx)||idx<1)throw Error('每行都需要样本编号和从 1 开始的图像或读数序号')
+  if(!groups.has(key))groups.set(key,new Map())
+  const g=groups.get(key)
+  if(g.has(idx))throw Error(key+' 的第 '+idx+' 个序号重复，请核对明细')
+  g.set(idx,r)
+ }
+ const rows=[]
+ for(const [key,g] of groups){
+  const list=[...g.values()]
+  const one=head.map((column,i)=>{
+   if(i===seq)return ''
+   const filled=list.map(r=>r[i]).filter(v=>v!=='')
+   if(!filled.length)return ''
+   const values=[...new Set(filled)]
+   if(measure.has(column)){
+    const x=filled.map(Number)
+    if(!x.every(Number.isFinite))throw Error(key+' 的「'+column+'」含非数值，请核对单位')
+    const mid=Math.floor(x.length/2)
+    if(method==='median')x.sort((a,b)=>a-b)
+    const value=method==='mean'?x.reduce((s,v)=>s+v,0)/x.length:(x[mid]+x[Math.floor((x.length-1)/2)])/2
+    if(!Number.isFinite(value))throw Error(key+' 的数值超出可计算范围')
+    return String(value)
+   }
+   if(meta.includes(column)&&![p.subject,p.axis].includes(column))return values.join(' | ')
+   if(values.length>1)throw Error(key+' 的「'+column+'」不一致，请检查编号，跨条件或时间点请用不同样本编号')
+   return values[0]
+  })
+  rows.push(base.map(c=>one[head.indexOf(c)]))
+ }
+ return [base,...rows]
+}
+function readingMeasures(p){
+ const out=p.mode==='train'&&p.target==='cls'?[]:splitFields(p.outputs)
+ return p.mode==='train'&&p.kind==='image'?[...splitFields(p.features),...out]:out
 }
 function summarize(data,id,g,targets){
  if(id<0||g<0||!targets.length)throw Error('请选择独立编号、组别和至少一个数值指标')
@@ -106,4 +184,4 @@ function summarize(data,id,g,targets){
   return [key,j,n,a.length-n,avg,n>1?Math.sqrt(values.reduce((s,v)=>s+(v-avg)**2,0)/(n-1)):NaN,n?(values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2:NaN]
  }))
 }
-if(typeof module!=='undefined')module.exports={initial,layout,templateRows,combinations,summarize}
+if(typeof module!=='undefined')module.exports={initial,layout,templateRows,combinations,summarize,repeatDesign,detailRows,collapseReadings}

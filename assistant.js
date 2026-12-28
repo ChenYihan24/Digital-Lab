@@ -2,7 +2,8 @@
 const examples=[
  ['活率预测','我想用培养基中的葡萄糖浓度预测细胞活率，有5批实验，每批6个浓度，每个浓度两个重复。'],
  ['配对统计','比较6位供体在 D12 和 D16 的 EpCAM 阳性率 (%)，每位供体都测两个时间点。'],
- ['首轮组合','首轮设计，材料：A、B、C；工艺：P1、P2。选择3种组合，每组2次独立重复，记录评分 (1)。']
+ ['首轮组合','首轮设计，材料：A、B、C；工艺：P1、P2。选择3种组合，每组2次独立重复，记录评分 (1)。'],
+ ['多图统计','比较4个处理条件的荧光强度 (a.u.)，每个条件3个独立重复，每个样本拍5张图像。']
 ]
 const helpText={
  name:'方便日后在本机检索，建议写明对象和指标，不要填真实姓名。',
@@ -10,7 +11,11 @@ const helpText={
  unit:'每行用一个编号标识。多个视野或复测孔通常不能直接当成多个独立样本。',
  batch:'同一批次或来源的记录一起进入验证集，避免同源记录同时用于训练和验证。',
  rounds:'表示计划开展几轮实验。批次不等于轮次，不确定可以留空。',
- count:'控制空表行数。技术重复先汇总，配对实验每个个体在每个时间点各占一行。',
+ count:'样本表的行数。配对数据的同一个体在每个时间点各占一行。',
+ blocks:'同一组条件完整执行的批次数。只有一批可留空。',
+ conditions:'每批测试多少种不同条件。同一条件的重复不增加条件数。',
+ perCondition:'每个条件下分别制备了多少个独立样本。多个视野不增加这个数。',
+ readings:'每个样本预计采集多少张图、多少个视野或多少次读数。',
  target:'预测连续数值选回归，预测标签选分类。这个选择决定模型及评价指标。',
  group:'用于比较不同条件。单队列配对可填写“队列”，导入时给所有样本填同一个组名。',
  features:'预测时应已知，避免把测量结果或据此计算的数值放进输入。统计任务可留空。',
@@ -107,6 +112,9 @@ function parseStudy(raw){
  const explicitY=field(/(?:结果指标|输出|目标变量|因变量|目标\s*Y?|测量指标)\s*(?:为|是|:)\s*([^;。！？\n]+)/i)
  const batches=numberIn(t,'#\\s*(?:个)?(?:独立)?批(?:次|实验)?')
  const levels=numberIn(t,'#\\s*(?:个|种|档|组)?(?:不同)?(?:葡萄糖)?(?:浓度|剂量|水平)')
+ const conditions=numberIn(t,'#\\s*(?:个|种|组)?(?:不同)?(?:实验|处理|培养)?条件')||levels
+ const independent=numberIn(t,'#\\s*(?:个|次|份|组|孔)?\\s*(?:独立(?:生物学)?|生物学|生物)(?:重复|样本)')
+ const readings=numberIn(t,'#\\s*(?:个|次|份|张|幅|孔)?\\s*(?:技术重复|复测|视野|图像|图片|照片|读数|数据点|图(?![像片]))')
  const repeatTokens=t.match(/(?:[0-9]+|[零一二两三四五六七八九十]+)\s*(?:个|次|份|组|孔)?\s*(?:(?:独立|技术|生物学|生物|平行)\s*)?(?:重复|复测)/g)||[]
  const mixed=repeatTokens.length>1||/技术重复|复测/.test(t)&&/独立重复|生物学重复/.test(t)
  const repeats=mixed?0:numberIn(repeatTokens[0]||'','#')
@@ -119,15 +127,29 @@ function parseStudy(raw){
   features:explicitX||features.join(','),outputs:explicitY||outputs.join(','),batch:mode==='train'&&!batches&&/供体/.test(t)?'供体编号':'批次',
   target:/分类|成功与否|是否|类别|阳性或阴性/.test(t)?'cls':'reg',count:count?String(count):'',
   structure:paired?'paired':'single',subject:paired?(/供体/.test(t)?'供体编号':'个体编号'):'',axis:paired?(/时间|D\d|天|周/i.test(t)?'时间点':'配对条件'):'',
-  group:groups||(paired?'队列':features[0]||(/处理组|对照组|实验组/.test(t)?'处理组':''))}
+  group:groups||(paired?'队列':features[0]||(conditions||/处理组|对照组|实验组/.test(t)?'处理组':''))}
+ if(kind==='image'&&readings)p.context='图像文件名'
  if(mode==='stats'&&p.group)p.features=splitFields(p.features).filter(v=>v!==p.group).join(',')
- const type=mixed?'':/技术重复|同一样本|复测|重复测量同一/.test(t)?'technical':/独立重复|生物学重复/.test(t)?'independent':''
+ const type=mixed?'':independent?'independent':/技术重复|复测|重复测量同一/.test(t)?'technical':''
  p.times=type==='independent'&&repeats?String(repeats):''
  if(mode==='plan'){
   p.features='';p.levels=t.split(/[;。\n]/).map(x=>x.match(/(?:^|,)\s*([^,:]{1,16}):\s*([^:]+)$/)).filter(m=>m&&/[,、]/.test(m[2])).map(m=>m[1].trim()+': '+m[2].replace(/、/g,',')).join('\n')
   p.budget=String(numberIn(t,'#\\s*(?:种|个|组)?(?:不同)?组合')||'')
  }
- return {p,batches,levels,repeats,count,donors,times,type,paired,mixed}
+ return {p,batches,levels,repeats,count,donors,times,type,paired,mixed,conditions,independent,readings}
+}
+function applyRepeatHints(a){
+ const p=a.p
+ if(a.countEdited)return
+ const n=a.mixed?(a.readings?a.independent:0):a.repeats?(a.type==='independent'?a.repeats:0):a.independent
+ if(!a.readingsEdited)p.readings=String((a.type==='technical'&&a.repeats?a.repeats:a.readings)||'')
+ if(p.mode==='plan'){p.times=String(n||'');return}
+ p.count=suggestedCount(a,a.type)
+ const balanced=!a.paired&&a.conditions&&n&&(!a.count||a.count===(a.batches||1)*a.conditions*n)
+ p.conditions=balanced?String(a.conditions):''
+ p.blocks=balanced&&a.batches?String(a.batches):''
+ p.perCondition=balanced?String(n):''
+ if(balanced)p.count=String((a.batches||1)*a.conditions*n)
 }
 function suggestedCount(a,type){
  if(a.p.mode==='plan'||a.mixed)return ''

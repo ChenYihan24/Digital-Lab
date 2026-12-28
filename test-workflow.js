@@ -31,6 +31,16 @@ const suite=async function(){
   previewProject();ok(stage===3,'review');verify()
   createProject();verify()
  }
+ const repeats={...initial('stats','other'),name:'重复练习',question:'比较评分',outputs:'评分',conditions:'4',perCondition:'3',readings:'5'}
+ newBook(repeats);verify();go(3)
+ const detail=detailRows(repeats)
+ detail.slice(1).forEach((r,j)=>{r[3]=r.at(-3);r[4]=String(j%5+1)})
+ pending={data:detail,at:0,direct:false,name:'readings.csv',file:new Blob(['raw'])}
+ go(3);verify();$('readingMethod').value='mean'
+ await acceptSheet()
+ ok(rows.length===12&&rows[0][4]==='3'&&current().readingInfo.raw===60,'60 readings, 12 units')
+ ok(analyse(h,rows,roles,'').summary.every(r=>r[2]===3),'three units per group')
+ saveMapping();ok(hasDetail(profile)&&detailRows(validProfile(profile)).length===61,'mapping retains detail template')
  directStart();pending={data:a,at:1,direct:true,name:'test.csv',file:new Blob(['raw'])};go(0);verify()
  $('quickName').value='QA'
  await acceptSheet();ok(rows.length===4&&current().files.length===1,'import')
@@ -71,6 +81,6 @@ if(process.argv[2]==='browser'){
  const script='let ticks=0;function pump(){if(++ticks<5000&&!document.body.innerText.startsWith("QA ")){document.title=String(ticks);for(let i=0;i<25000;i++)Math.random();setTimeout(pump,1)}}pump();initLab().then(async()=>{await ('+suite.toString()+')();clearTimeout(timer);if(!db||dirty)throw Error("persistence");const stored=await dbOp("readonly",s=>s.getAll());if(!stored.some(b=>b.rounds[0].rows.length===4))throw Error("readback");document.body.innerText="QA PASS"}).catch(e=>document.body.innerText="QA ERROR "+e.stack)'
  fs.writeFileSync('qa-local.html',html.replace('digital-lab-v3','digital-lab-qa-'+Date.now()).replace(/initLab\(\)\s*<\/script>/,()=>script+'\n</script>'))
 }else{
- const nodes={},ctx={console,Blob,structuredClone,crypto,clearTimeout,setTimeout,window:{scrollTo(){},addEventListener(){}},document:{getElementById(k){return nodes[k]??={showModal(){},close(){}}}},FileReader:class{readAsDataURL(){this.result='data:;base64,cmF3';this.onload()}}}
+ const nodes={},ctx={innerWidth:1280,console,Blob,structuredClone,crypto,clearTimeout,setTimeout,window:{scrollTo(){},addEventListener(){}},document:{getElementById(k){return nodes[k]??={showModal(){},close(){}}}},FileReader:class{readAsDataURL(){this.result='data:;base64,cmF3';this.onload()}}}
  vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.5 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})
 }

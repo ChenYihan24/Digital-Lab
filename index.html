@@ -207,7 +207,21 @@ main .route{padding:14px}main .askLab{padding:16px}
 @media(max-width:360px){.upload{display:flex;align-items:stretch}.upload button{margin:8px 0}.topline h1{font-size:20px}.topline .plain{font-size:13px}}
 @media(prefers-reduced-motion:reduce){button,.file{transition:none}}
 }
-</style><body><nav aria-label="工作空间"><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.5.3</span></div></nav><main><header><span id="crumb"></span><small id="saveState" role="status"></small><button onclick="go(1)" id="project" title="打开研究项目"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
+
+.repeatBox{border:0;border-top:1px solid #c9deda;min-inline-size:0;padding:6px 0 0;margin:26px 0 16px}
+.repeatBox legend,.readingPreview h3{font-size:17px;font-weight:650;color:#17394a;padding:0 12px 0 0}
+.repeatBox p,.readingPreview p{margin:5px 0 13px;color:#456171;line-height:1.65}
+.repeatBox .form:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+.repeatBox input[readonly]{background:#edf2f3;color:#455f6f}
+.repeatBox output{display:block;font-weight:600;color:#095d56;background:#e6f5f0;border-radius:7px;padding:12px 15px;margin:16px 0;font-variant-numeric:tabular-nums}
+.repeatBox .form p{align-self:end;margin:0 0 3px;font-size:13px}
+.readingPreview{margin:20px 0;border-block:1px solid #d6e4e4;padding:15px 0}
+.readingPreview h3{margin:0 0 8px}
+.readingPreview details{margin:8px 0 14px}
+.readingPreview summary{cursor:pointer;color:#08645e;font-weight:600}
+.readingPreview table{white-space:nowrap}
+@media(max-width:540px){.repeatBox .form:first-of-type{grid-template-columns:1fr}.repeatBox input{min-width:0}}
+</style><body><nav aria-label="工作空间"><div class="brand"><svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#63e1c2" stroke-width="2.6"><path d="M16 2L30 10V26L16 34L2 26V10Z M11 10H21M14 10V17L9 25H23L18 17V10M12 21H20"/></svg>Digital Lab</div><small>科研工作空间</small><div id="menu"></div><div class="foot">●　浏览器本地运行<br><span id="edition">v0.5.4</span></div></nav><main><header><span id="crumb"></span><small id="saveState" role="status"></small><button onclick="go(1)" id="project" title="打开研究项目"></button></header><aside id="wechat" hidden><strong>微信内打开</strong><span>数据仅存于当前微信浏览器，与电脑不互通。正式录入前，建议点右上角“…”选择在浏览器中打开。</span><button onclick="copySite()">复制网址</button><input id="siteURL" aria-label="长按复制网址" readonly hidden></aside><div id="content"><div class="card"><h2>正在打开 Digital Lab…</h2><p>若长时间停留，请使用最新版系统浏览器访问下方网址。微信文件预览可能无法运行网页。</p><a href="https://chenyihan24.github.io/Digital-Lab/">https://chenyihan24.github.io/Digital-Lab/</a></div></div></main><div id="msg" role="alert"></div><dialog id="preview"></dialog><script>// Seeded random forest. Numeric predictors, categorical or continuous outcome.
 function forest(rows,cls,seed=42){
  const p=rows[0].x.length, rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  function leaf(a){
@@ -337,7 +351,7 @@ function initial(mode,kind){
  other:['独立样本','','处理组','','','','']
  }[kind]
  return {mode,kind,unit,features,group,outputs:mode==='train'?splitFields(outputs)[0]||'':outputs,context,levels,
- question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
+ question:mode==='plan'?'如何在预算内覆盖不同因素水平？':question,structure:'single',subject:'',axis:'',name:'',count:'',conditions:'',perCondition:'',blocks:'',readings:'',rounds:'',times:'1',budget:'',batch:'批次',target:'reg',exclude:'',reference:''}
 }
 function integer(text,max,label){
  let n=Number(text)
@@ -394,6 +408,20 @@ function combinations(p){
  }
  return {total,available:all.length,runs,picked,names:factors.map(f=>f.name),missed:factors.flatMap((f,i)=>f.values.filter((_,j)=>!use[i][j]).map(v=>f.name+' '+v))}
 }
+// Observation IDs stay unique in the analysis table. Only the detail table repeats them.
+const readingColumn='图像或读数序号'
+function repeatDesign(p){
+ const plan=p.mode==='plan',paired=['paired','long'].includes(p.structure)
+ const k=plan?integer(p.budget,250,'组合数'):!paired&&p.conditions?integer(p.conditions,5000,'条件数'):0
+ const n=plan?integer(p.times,50,'独立重复数'):!paired&&p.perCondition?integer(p.perCondition,5000,'独立重复数'):1
+ const batches=k&&!plan&&p.blocks?integer(p.blocks,5000,'批次数'):1
+ const reads=p.readings?integer(p.readings,5000,'图像或读数的数量'):1
+ const count=k?k*n*batches:p.count?integer(p.count,5000,'记录行数'):0
+ if(!paired&&!k&&(p.blocks||p.perCondition))throw Error('请填写每批条件数。只有一个条件时填 1。')
+ if(count>5000)throw Error('样本记录超过 5000 行，请减少条件或重复数')
+ if(count*reads>5000)throw Error('明细超过 5000 行，请按批次拆分项目或使用样本汇总表')
+ return {k,n,batches,reads,count,paired}
+}
 function layout(p){
  const plan=p.mode==='plan'?combinations(p):null
  const output=splitFields(p.outputs),meta=splitFields(p.context).filter(v=>v!==p.batch&&v!==p.unit+'编号'),features=splitFields(p.features)
@@ -408,7 +436,8 @@ function layout(p){
  let head=[p.unit+'编号',p.batch,'实验轮次',...(plan?['组合编号','独立重复序号',...plan.names]:p.mode==='stats'?[p.group,...features]:features),...meta,...output]
  if(['paired','long'].includes(p.structure))for(const v of [p.subject,p.axis])if(v&&!head.includes(v))head.push(v)
  if(head.length>80||new Set(head).size!==head.length||head.some(x=>/^[=+@-]/.test(x)))throw Error('列名须唯一且不以公式符开头，最多 80 列。请检查是否重复填写同一字段')
- const count=p.schema?0:plan?plan.runs.length:p.count?integer(p.count,5000,'样本数'):0
+ const {count,reads,k}=repeatDesign(p)
+ if(reads>1||k&&!plan)detailHeader(p,head)
  if(p.rounds)integer(p.rounds,5000,'实验轮次')
  return {head,plan,output,count,features,meta}
 }
@@ -418,6 +447,69 @@ function templateRows(p){
   const r=['S'+String(i+1).padStart(3,'0'),'','',...(plan?plan.runs[i]:[])]
   return r.concat(Array(head.length-r.length).fill(''))
  })]
+}
+function detailHeader(p,head){
+ const added=[...(p.mode!=='plan'&&p.conditions&&!['paired','long'].includes(p.structure)?['条件序号','独立重复序号']:[]),readingColumn]
+ const cols=[...head,...added]
+ if(cols.length>80||new Set(cols).size!==cols.length)throw Error('明细表需预留条件序号、独立重复序号和图像或读数序号，合计不能超过 80 列')
+ return cols
+}
+function detailRows(p){
+ const [head,...sample]=templateRows(p),cols=detailHeader(p,head)
+ const {k,n,batches,reads}=repeatDesign(p)
+ return [cols,...sample.flatMap((row,i)=>{
+  const out=[...row]
+  if(k&&p.mode!=='plan'){
+   if(batches>1)out[1]='B'+String(1+Math.floor(i/(n*k))).padStart(2,'0')
+   out.push('C'+(1+Math.floor(i/n)%k),i%n+1)
+  }
+  return Array.from({length:reads},(_,j)=>[...out,j+1])
+ })]
+}
+function collapseReadings(p,head,data,method){
+ const {head:base,meta}=layout(p)
+ const id=head.indexOf(p.unit+'编号'),seq=head.indexOf(readingColumn)
+ if(p.schema||id<0||seq<0||base.some(c=>!head.includes(c)))throw Error('请使用该项目的明细模板，保留样本编号和全部原始列')
+ const extra=head.filter(c=>!base.includes(c)&&!['条件序号','独立重复序号',readingColumn].includes(c))
+ if(extra.length)throw Error('明细表含模板外的列，请先核对「'+extra[0]+'」')
+ if(!['mean','median'].includes(method))throw Error('请选择同一样本内的汇总方式')
+ const groups=new Map(),measure=new Set(readingMeasures(p))
+ for(const r of data){
+  const key=r[id],idx=Number(r[seq])
+  if(!key||!Number.isSafeInteger(idx)||idx<1)throw Error('每行都需要样本编号和从 1 开始的图像或读数序号')
+  if(!groups.has(key))groups.set(key,new Map())
+  const g=groups.get(key)
+  if(g.has(idx))throw Error(key+' 的第 '+idx+' 个序号重复，请核对明细')
+  g.set(idx,r)
+ }
+ const rows=[]
+ for(const [key,g] of groups){
+  const list=[...g.values()]
+  const one=head.map((column,i)=>{
+   if(i===seq)return ''
+   const filled=list.map(r=>r[i]).filter(v=>v!=='')
+   if(!filled.length)return ''
+   const values=[...new Set(filled)]
+   if(measure.has(column)){
+    const x=filled.map(Number)
+    if(!x.every(Number.isFinite))throw Error(key+' 的「'+column+'」含非数值，请核对单位')
+    const mid=Math.floor(x.length/2)
+    if(method==='median')x.sort((a,b)=>a-b)
+    const value=method==='mean'?x.reduce((s,v)=>s+v,0)/x.length:(x[mid]+x[Math.floor((x.length-1)/2)])/2
+    if(!Number.isFinite(value))throw Error(key+' 的数值超出可计算范围')
+    return String(value)
+   }
+   if(meta.includes(column)&&![p.subject,p.axis].includes(column))return values.join(' | ')
+   if(values.length>1)throw Error(key+' 的「'+column+'」不一致，请检查编号，跨条件或时间点请用不同样本编号')
+   return values[0]
+  })
+  rows.push(base.map(c=>one[head.indexOf(c)]))
+ }
+ return [base,...rows]
+}
+function readingMeasures(p){
+ const out=p.mode==='train'&&p.target==='cls'?[]:splitFields(p.outputs)
+ return p.mode==='train'&&p.kind==='image'?[...splitFields(p.features),...out]:out
 }
 function summarize(data,id,g,targets){
  if(id<0||g<0||!targets.length)throw Error('请选择独立编号、组别和至少一个数值指标')
@@ -433,7 +525,7 @@ function summarize(data,id,g,targets){
   return [key,j,n,a.length-n,avg,n>1?Math.sqrt(values.reduce((s,v)=>s+(v-avg)**2,0)/(n-1)):NaN,n?(values[Math.floor(n/2)]+values[Math.floor((n-1)/2)])/2:NaN]
  }))
 }
-if(typeof module!=='undefined')module.exports={initial,layout,templateRows,combinations,summarize}
+if(typeof module!=='undefined')module.exports={initial,layout,templateRows,combinations,summarize,repeatDesign,detailRows,collapseReadings}
 
 ;
 let profile=null,draft=null,stage=0
@@ -444,13 +536,61 @@ function chooseCards(opts,info,fn){
 }
 function start(mode){draft={mode};stage=1;go(0)}
 function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
-function changeDraft(k,v){draft[k]=v;if(['count','times'].includes(k)&&assistantDraft?.p===draft)assistantDraft.countEdited=true}
+function changeDraft(k,v){
+ draft[k]=v
+ if(k==='readings'&&assistantDraft?.p===draft)assistantDraft.readingsEdited=true
+ if(k==='perCondition'&&v&&!draft.conditions&&!draft.count){
+  draft.conditions='1'
+  $('d_conditions').value='1'
+ }
+ if(['count','times','conditions','perCondition','blocks','readings','budget'].includes(k)){
+  if(assistantDraft?.p===draft&&k!=='budget'&&k!=='readings'){
+   assistantDraft.countEdited=true
+   if($('countTip'))$('countTip').innerHTML=countHint(assistantDraft)
+  }
+  refreshRepeats()
+ }
+}
+function repeatMessage(p){
+ if(p.mode==='plan'&&(!p.budget||!p.times))return '请填写组合数和每种组合的独立重复数。'
+ try{
+  const {k,n,batches,reads,count,paired}=repeatDesign(p)
+  if(!count)return '例如，4 个条件 × 3 个独立重复 × 5 张图像，得到 12 个样本、60 条明细。'
+  const steps=k?((batches>1?batches+' 批 × ':'')+k+' 个条件 × '+n+' 个独立重复 → '):''
+  return steps+count+(paired?' 条配对或纵向记录':' 个样本')+' · '+count*reads+' 条明细'
+ }catch(e){return e.message}
+}
+function refreshRepeats(){
+ const status=$('repeatTotal')
+ if(!status)return
+ status.textContent=repeatMessage(draft)
+ const total=$('d_count')
+ if(total){
+  const calc=!!draft.conditions&&!['paired','long'].includes(draft.structure)
+  total.readOnly=calc
+  if(calc){try{total.value=repeatDesign(draft).count}catch{total.value=''}}
+  else total.value=draft.count||''
+ }
+}
+function repeatFields(p){
+ const plan=p.mode==='plan',paired=['paired','long'].includes(p.structure)
+ let controls=plan?field('times','每个条件的独立重复数','例如 3','number'):paired?'':field('blocks','批次数','默认 1','number')+field('conditions','每批条件数','例如 4','number')+field('perCondition','每个条件的独立重复数','默认 1','number')
+ controls+=field('readings',paired?'每个样本每个时点的图像或读数':'每个样本的图像或读数','默认 1','number')
+ return '<fieldset class="repeatBox"><legend>重复与采集</legend><p>'+(paired?'同一个体在不同条件或时点各占一行，使用同一个体编号。':'同一条件下分别制备的样本分开计数。同一样本拍多张图或读数多次，仍算一个样本。')+'</p>'+
+ '<div class="form">'+controls+'</div><output id="repeatTotal" aria-live="polite">'+esc(repeatMessage(p))+'</output>'+
+ (plan?'':'<div class="form">'+field('count',paired?'样本与时点的总行数':'样本总行数','留空仅生成表头','number')+(paired?'':'<p>填写条件数后自动计算。各条件重复数不同时，留空前三项，直接填总行数。</p>')+'</div>')+'</fieldset>'
+}
 function field(k,title,placeholder='',type='text'){
- let attr=' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
- return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">') +fieldHelp(k)+'</label>'
+ let attr=(type==='number'?' min="1" step="1" inputmode="numeric"':'')+' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
+ let val=draft[k]
+ if(k==='count'&&draft.conditions&&!['paired','long'].includes(draft.structure)){
+  attr+=' readonly'
+  try{val=repeatDesign(draft).count}catch{val=''}
+ }
+ return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(val)+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(val)+'">') +fieldHelp(k)+'</label>'
 }
 function tips(p){
- return {image:'本版接收提取好的图像特征表。每行对应独立样本，同一样本的视野先汇总。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。重复测量先汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
+ return {image:'本版接收提取好的图像特征表。每行对应独立样本，使用明细表时，按样本编号汇总多个视野。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。复测可用明细表汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
 }
 function questionnaire(){
  if(stage===6)return assistantPanel()
@@ -462,12 +602,12 @@ function questionnaire(){
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
  (p.schema?'<div class="note">沿用已有表头　'+esc(JSON.parse(p.schema).join('、'))+'</div>':field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
  field('rounds','计划轮次（选填，可后续增加）','待定','number')+
- (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('times','每种组合的独立重复数','','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
- field('count','总样本行数（留空只生成表头）','根据实际样本数填写','number')+
+ (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
+ 
  (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select>'+fieldHelp('target')+'</label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
  field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
  field('outputs',train?'一个独立测量的目标':'要记录的数值指标，可多列','输入名称和单位')+
- field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p))+note(tips(p))+
+ field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p)+repeatFields(p))+note(tips(p))+
  row((assistantDraft?.p===p?button('修改描述','backToDescription()'):button('上一步','stage=1;go(0)'))+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
 }
 function previewProject(){
@@ -477,6 +617,17 @@ function previewProject(){
   structureCheck(draft);layout(draft);stage=3;go(0)
  }catch(e){toast(e.message)}
 }
+function hasDetail(p){
+ return !p.schema&&(Number(p.readings)>1||!!p.conditions&&!['paired','long'].includes(p.structure))
+}
+function detailPreview(p,preview){
+ if(!hasDetail(p))return ''
+ const [cols,...raw]=detailRows(p)
+ return '<section class="readingPreview"><h3>图像与读数明细</h3><p>'+esc(repeatMessage(p))+'。同一样本保持编号不变，每张图或每次读数单独一行。填写真实条件后，在本项目的数据中心导入。</p>'+
+ '<details><summary>预览明细表</summary><div class="scroll">'+table(cols.map(esc),raw.slice(0,6).map(r=>r.map(esc)))+'</div></details>'+
+ (preview?'':button('下载图像与读数明细 CSV','downloadDetails()',true))+'</section>'
+}
+function downloadDetails(){saveFile('DigitalLab-'+profile.mode+'-details.csv',csv(detailRows(profile)))}
 function review(p,preview=false){
  const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
  const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
@@ -485,7 +636,7 @@ function review(p,preview=false){
  (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
  table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
  note('预览最多 30 行。请人工复核相容性、对照与批次安排，完整顺序见 CSV。首轮方案只追求覆盖，未使用预测模型。'):'')+
- '<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
+ detailPreview(p,preview)+'<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
  row(preview?button('修改回答','stage=2;go(0)')+button('创建项目并生成模板','createProject()',true):button('下载记录模板 CSV','downloadTemplate()',true)+link('导入结果',3)+button('复制并修改问卷','draft={...profile};stage=2;go(0)')+(plan?button('转为分组分析项目','followPlan()'):'')))
 }
 function followPlan(){
@@ -557,7 +708,7 @@ function guidedView(i){
  if(i===1)return hub()
  if(i===0&&(stage||!profile&&!rows.length))return landing()
  if(i===6)return null
- if(i===3&&book)return (rows.length&&!pending?'<details class="replaceSheet"><summary>更换本轮表格</summary>'+dropZone(false)+'</details>':dropZone(false))+(rows.length&&!pending?(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
+ if(i===3&&book)return (rows.length&&!pending?'<details class="replaceSheet"><summary>更换本轮表格</summary>'+dropZone(false)+'</details>':dropZone(false))+(rows.length&&!pending?readingSummary()+(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
  if(i===3&&!profile&&!rows.length)return dropZone(true)
  if(!profile&&!rows.length)return card('从研究目的开始',link('填写项目问卷 →',0,true)+link('已有项目',1))
  if(!profile)return i===2?card('示例项目',button('为我的研究定制模板','profileChoice()',true)):null
@@ -604,7 +755,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.5.3 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.4 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -708,7 +859,7 @@ function shareDesign(b){
  const p={...validProfile(b.profile),name:'共享模板',question:'请填写自己的研究问题',count:''}
  let dlg=$('preview')
  const fields=layout(p).head.map(esc).join('、')
- dlg.innerHTML='<h2>核对共享模板</h2>'+note('只分享实验设计。已移除原项目名称、问题、样本行数、数据、附件和笔记。')+
+ dlg.innerHTML='<h2>核对共享模板</h2>'+note('只分享实验设计。保留条件数和重复设置，移除原项目名称、问题、数据、附件和笔记。')+
  '<h3>'+esc(modes[p.mode])+'</h3><p>保留字段　'+fields+'</p>'+
  (p.mode==='plan'?'<h3>因素水平</h3><pre>'+esc(p.levels)+'</pre>':'')+
  '<p>请先核对字段、因素水平和配置中是否含有敏感信息。</p><details><summary>查看完整配置</summary><pre id="sharedConfig">'+esc(JSON.stringify(p,null,2))+'</pre></details>'+
@@ -721,11 +872,11 @@ function exportDesign(){
 function validProfile(p){
  if(!p||typeof p.mode!=='string'||typeof p.kind!=='string'||!Object.prototype.hasOwnProperty.call(modes,p.mode)||!Object.prototype.hasOwnProperty.call(kinds,p.kind))throw Error('项目类型不支持')
  let out=initial(p.mode,p.kind)
- for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping']){
+ for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping','savedHead']){
   if(p[k]!==undefined){if(typeof p[k]!=='string')throw Error('配置损坏');out[k]=p[k]}
  }
- if(out.schema){
-  const cols=JSON.parse(out.schema),mapped=JSON.parse(out.mapping)
+ if(out.schema||out.savedHead){
+  const cols=JSON.parse(out.schema||out.savedHead),mapped=JSON.parse(out.mapping)
   if(!Array.isArray(cols)||cols.some(c=>typeof c!=='string')||cols.length>80)throw Error('字段格式错误')
   const valid=out.mode==='train'?['id','g','x','y','-']:['id','subject','group','time','measure','-']
   if(!Array.isArray(mapped)||mapped.length!==cols.length||mapped.some(v=>!valid.includes(v)))throw Error('字段映射错误')
@@ -846,17 +997,44 @@ async function readSheet(f,direct){
   go(page)
  }catch(e){toast(e.message)}
 }
+function readingOptions(head,data,direct){
+ if(!head.some(x=>String(x).trim()===readingColumn))return ''
+ if(direct||!profile||profile.schema)return note('这是图像与读数明细表。请打开创建它的项目，在「数据中心」导入，以便按正确的字段汇总。',true)
+ const ids=head.findIndex(x=>String(x).trim()===profile.unit+'编号')
+ const counts=new Map()
+ for(const r of data){
+  const key=String(r[ids]??'').trim()
+  if(key)counts.set(key,(counts.get(key)||0)+1)
+ }
+ const values=readingMeasures(profile)
+ const uneven=[...counts.values()].some(n=>n!==Number(profile.readings||1))
+ return '<section class="readingPreview"><h3>按样本编号汇总</h3><p>'+data.length+' 条明细，识别到 '+counts.size+' 个样本编号。'+(uneven?'部分样本的读数与计划不同，按实际填写的有效值计算。':'')+'原始明细将保留为附件。</p>'+
+ (values.length?'<p>样本内汇总的字段为 '+esc(values.join('、'))+'。空值不参与计算。不同条件或时点请分配不同的样本编号。</p><label>样本内汇总方式 <select id="readingMethod"><option value="mean">算术平均值</option><option value="median">中位数</option></select></label>':'<p>仅合并同一编号的记录，分类标签必须一致。</p>')+'</section>'
+}
+function readingSummary(){
+ const info=current()?.readingInfo
+ if(!info)return ''
+ return note('已按样本编号汇总 · '+esc(info.raw)+' 条原始记录 → '+rows.length+' 条样本记录。'+(info.columns?'汇总方式为'+(info.method==='median'?'中位数':'算术平均值')+'，字段为 '+esc(info.columns)+'。':'')+'原表见下方附件。')
+}
 function sheetPreview(){
  let {data,at,name,direct}=pending
  let options=data.slice(0,100).map((r,i)=>'<option value="'+i+'" '+(i===at?'selected':'')+'>'+(i+1)+' · '+esc(r.slice(0,4).join(' / ').slice(0,70))+'</option>').join('')
  return '<h3>'+esc(name)+'</h3>'+(direct?importOptions():'')+'<label>选择表头行（按读取顺序） <select onchange="pending.at=+this.value;clearProposal();go(page)">'+options+'</select></label><div class="scroll">'+table((data[at]||[]).map(esc),data.slice(at+1,at+4).map(r=>r.map(esc)))+'</div>'+
  note('按原始数值读取。Excel 百分比可能显示为小数，请核对单位和编号。确认后保留原表附件。')+
- (direct?columnPanel():'')+row(button('确认表头，核对字段','acceptSheet()',true)+button('取消','pending=null;go(page)'))
+ readingOptions(data[at]||[],data.slice(at+1),direct)+(direct&&!(data[at]||[]).includes(readingColumn)?columnPanel():'')+row(((data[at]||[]).includes(readingColumn)&&(direct||!profile||profile.schema)?'':button((data[at]||[]).includes(readingColumn)?'确认汇总，核对字段':'确认表头，核对字段','acceptSheet()',true))+button('取消','pending=null;go(page)'))
 }
 async function acceptSheet(){
  let p=pending,r=current()
  try{
-  let [head,...data]=normalize(p.data.slice(p.at)),name=$('quickName')?.value.trim(),mapping=infer(head,data)
+  let [head,...data]=normalize(p.data.slice(p.at)),name=p.direct?$('quickName')?.value?.trim():'',mapping=infer(head,data)
+  let readingInfo=null
+  if(head.includes(readingColumn)){
+   if(p.direct||!profile||profile.schema)throw Error('请从生成此表的原项目中导入明细表')
+   const method=$('readingMethod')?.value||'mean'
+   readingInfo={raw:data.length,method,columns:readingMeasures(profile).join('、')}
+   ;[head,...data]=collapseReadings(profile,head,data,method)
+   mapping=infer(head,data)
+  }
   if(p.direct&&!name)throw Error('请填写项目名')
   if(!p.direct&&rows.length&&!confirm('替换本轮表格？原附件和笔记仍会保留。需保留旧表格映射时请取消并新开一轮。'))return
   const goal=p.goal,at=p.at,proposal=p.proposal&&$('useProposal')?.checked?p.proposal:null
@@ -873,7 +1051,7 @@ async function acceptSheet(){
   const previous=book.rounds.slice(0,book.active).reverse().find(r=>JSON.stringify(r.h)===JSON.stringify(head))
   loadData([head,...data],p.name)
   if(profile.mode!=='train'){
-   let exact=profile.schema===JSON.stringify(h)
+   let exact=(profile.schema||profile.savedHead)===JSON.stringify(h)
    if(exact)roles=JSON.parse(profile.mapping)
    else roles=roles.map((v,i)=>v==='g'||v==='-'&&h[i]!==profile.batch&&(!splitFields(profile.context).includes(h[i])||['group','time'].includes(mapping[i]))?mapping[i]:v)
    if(profile.mode==='plan'||profile.group==='组合编号')roles=roles.map((v,i)=>['id','group'].includes(v)||splitFields(profile.outputs).includes(h[i])?v:'-')
@@ -886,6 +1064,7 @@ async function acceptSheet(){
   if(profile.mode==='train'&&profile.schema===JSON.stringify(h))roles=JSON.parse(profile.mapping)
   if(previous){roles=[...previous.roles];units=[...previous.units]}
   if(profile.schema===JSON.stringify(h))profile.mapping=JSON.stringify(roles)
+  current().readingInfo=readingInfo
   current().files.push({name:p.name,sample:'',data:raw});current().chart={}
   pending=null;persist();go(3);toast('已读取，请核对字段后分析')
  }catch(e){toast(e.message)}
@@ -894,8 +1073,8 @@ function structureFields(p){
  if(p.mode==='plan')return ''
  const choices=p.mode==='train'?[['single','每个独立样本一行'],['nested','同一来源有多个视野或孔']]:[['single','独立样本'],['paired','配对条件'],['long','纵向重复测量'],['nested','存在技术重复']]
  return card('样本之间有什么关系？',row(choices.map(([v,n])=>button(n,"draft.structure='"+v+"';go(0)",(p.structure||'single')===v)).join(''))+
- (['paired','long'].includes(p.structure)?'<div class="form">'+field('subject','同一个体的标识列','例如 供体编号')+field('axis','条件或时间列','例如 时间点')+'</div>'+note('每个个体在同一组别、同一时点保留一行。技术重复需先汇总。'):
- p.structure==='nested'?note('同一样本的多个视野或技术重复请先汇总。按真实来源指定编号或验证分组。',true):note('请确认一条记录代表一次独立观测。')))
+ (['paired','long'].includes(p.structure)?'<div class="form">'+field('subject','同一个体的标识列','例如 供体编号')+field('axis','条件或时间列','例如 时间点')+'</div>'+note('同一个体的不同时间点用不同样本编号，保留相同个体编号。'):
+ p.structure==='nested'?note('请在下方填写每个样本的图像或读数。使用明细表导入后，按样本编号汇总。'):note('请确认一条记录代表一次独立观测。')))
 }
 function structureCheck(p){
  if(['paired','long'].includes(p.structure)){
@@ -914,7 +1093,11 @@ function mappingView(){
 }
 function saveMapping(){
  if(profile.mode!=='stats')return toast('请先转为分组分析项目')
- profile.schema=JSON.stringify(h);profile.mapping=JSON.stringify(roles);persist();toast('已记住表头与字段用途')
+ if(hasDetail(profile)){
+  if(JSON.stringify(layout(profile).head)!==JSON.stringify(h))return toast('当前表头与明细模板不同。请按原模板导入后再保存映射。')
+  profile.savedHead=JSON.stringify(h)
+ }else profile.schema=JSON.stringify(h)
+ profile.mapping=JSON.stringify(roles);persist();toast('已记住表头与字段用途')
 }
 
 ;
@@ -1188,7 +1371,8 @@ function guideLine(steps,at,tip,action=''){
 const examples=[
  ['活率预测','我想用培养基中的葡萄糖浓度预测细胞活率，有5批实验，每批6个浓度，每个浓度两个重复。'],
  ['配对统计','比较6位供体在 D12 和 D16 的 EpCAM 阳性率 (%)，每位供体都测两个时间点。'],
- ['首轮组合','首轮设计，材料：A、B、C；工艺：P1、P2。选择3种组合，每组2次独立重复，记录评分 (1)。']
+ ['首轮组合','首轮设计，材料：A、B、C；工艺：P1、P2。选择3种组合，每组2次独立重复，记录评分 (1)。'],
+ ['多图统计','比较4个处理条件的荧光强度 (a.u.)，每个条件3个独立重复，每个样本拍5张图像。']
 ]
 const helpText={
  name:'方便日后在本机检索，建议写明对象和指标，不要填真实姓名。',
@@ -1196,7 +1380,11 @@ const helpText={
  unit:'每行用一个编号标识。多个视野或复测孔通常不能直接当成多个独立样本。',
  batch:'同一批次或来源的记录一起进入验证集，避免同源记录同时用于训练和验证。',
  rounds:'表示计划开展几轮实验。批次不等于轮次，不确定可以留空。',
- count:'控制空表行数。技术重复先汇总，配对实验每个个体在每个时间点各占一行。',
+ count:'样本表的行数。配对数据的同一个体在每个时间点各占一行。',
+ blocks:'同一组条件完整执行的批次数。只有一批可留空。',
+ conditions:'每批测试多少种不同条件。同一条件的重复不增加条件数。',
+ perCondition:'每个条件下分别制备了多少个独立样本。多个视野不增加这个数。',
+ readings:'每个样本预计采集多少张图、多少个视野或多少次读数。',
  target:'预测连续数值选回归，预测标签选分类。这个选择决定模型及评价指标。',
  group:'用于比较不同条件。单队列配对可填写“队列”，导入时给所有样本填同一个组名。',
  features:'预测时应已知，避免把测量结果或据此计算的数值放进输入。统计任务可留空。',
@@ -1293,6 +1481,9 @@ function parseStudy(raw){
  const explicitY=field(/(?:结果指标|输出|目标变量|因变量|目标\s*Y?|测量指标)\s*(?:为|是|:)\s*([^;。！？\n]+)/i)
  const batches=numberIn(t,'#\\s*(?:个)?(?:独立)?批(?:次|实验)?')
  const levels=numberIn(t,'#\\s*(?:个|种|档|组)?(?:不同)?(?:葡萄糖)?(?:浓度|剂量|水平)')
+ const conditions=numberIn(t,'#\\s*(?:个|种|组)?(?:不同)?(?:实验|处理|培养)?条件')||levels
+ const independent=numberIn(t,'#\\s*(?:个|次|份|组|孔)?\\s*(?:独立(?:生物学)?|生物学|生物)(?:重复|样本)')
+ const readings=numberIn(t,'#\\s*(?:个|次|份|张|幅|孔)?\\s*(?:技术重复|复测|视野|图像|图片|照片|读数|数据点|图(?![像片]))')
  const repeatTokens=t.match(/(?:[0-9]+|[零一二两三四五六七八九十]+)\s*(?:个|次|份|组|孔)?\s*(?:(?:独立|技术|生物学|生物|平行)\s*)?(?:重复|复测)/g)||[]
  const mixed=repeatTokens.length>1||/技术重复|复测/.test(t)&&/独立重复|生物学重复/.test(t)
  const repeats=mixed?0:numberIn(repeatTokens[0]||'','#')
@@ -1305,15 +1496,29 @@ function parseStudy(raw){
   features:explicitX||features.join(','),outputs:explicitY||outputs.join(','),batch:mode==='train'&&!batches&&/供体/.test(t)?'供体编号':'批次',
   target:/分类|成功与否|是否|类别|阳性或阴性/.test(t)?'cls':'reg',count:count?String(count):'',
   structure:paired?'paired':'single',subject:paired?(/供体/.test(t)?'供体编号':'个体编号'):'',axis:paired?(/时间|D\d|天|周/i.test(t)?'时间点':'配对条件'):'',
-  group:groups||(paired?'队列':features[0]||(/处理组|对照组|实验组/.test(t)?'处理组':''))}
+  group:groups||(paired?'队列':features[0]||(conditions||/处理组|对照组|实验组/.test(t)?'处理组':''))}
+ if(kind==='image'&&readings)p.context='图像文件名'
  if(mode==='stats'&&p.group)p.features=splitFields(p.features).filter(v=>v!==p.group).join(',')
- const type=mixed?'':/技术重复|同一样本|复测|重复测量同一/.test(t)?'technical':/独立重复|生物学重复/.test(t)?'independent':''
+ const type=mixed?'':independent?'independent':/技术重复|复测|重复测量同一/.test(t)?'technical':''
  p.times=type==='independent'&&repeats?String(repeats):''
  if(mode==='plan'){
   p.features='';p.levels=t.split(/[;。\n]/).map(x=>x.match(/(?:^|,)\s*([^,:]{1,16}):\s*([^:]+)$/)).filter(m=>m&&/[,、]/.test(m[2])).map(m=>m[1].trim()+': '+m[2].replace(/、/g,',')).join('\n')
   p.budget=String(numberIn(t,'#\\s*(?:种|个|组)?(?:不同)?组合')||'')
  }
- return {p,batches,levels,repeats,count,donors,times,type,paired,mixed}
+ return {p,batches,levels,repeats,count,donors,times,type,paired,mixed,conditions,independent,readings}
+}
+function applyRepeatHints(a){
+ const p=a.p
+ if(a.countEdited)return
+ const n=a.mixed?(a.readings?a.independent:0):a.repeats?(a.type==='independent'?a.repeats:0):a.independent
+ if(!a.readingsEdited)p.readings=String((a.type==='technical'&&a.repeats?a.repeats:a.readings)||'')
+ if(p.mode==='plan'){p.times=String(n||'');return}
+ p.count=suggestedCount(a,a.type)
+ const balanced=!a.paired&&a.conditions&&n&&(!a.count||a.count===(a.batches||1)*a.conditions*n)
+ p.conditions=balanced?String(a.conditions):''
+ p.blocks=balanced&&a.batches?String(a.batches):''
+ p.perCondition=balanced?String(n):''
+ if(balanced)p.count=String((a.batches||1)*a.conditions*n)
 }
 function suggestedCount(a,type){
  if(a.p.mode==='plan'||a.mixed)return ''
@@ -1662,7 +1867,7 @@ function chooseGoal(mode){
  p.mode=mode
  if(mode==='stats'&&!p.group){p.group=p.features.split(',')[0]||'';p.features=splitFields(p.features).slice(1).join(',')}
  if(mode==='train'&&!p.features&&p.group)p.features=p.group
- p.name=titleFor(p);p.count=suggestedCount(a,a.type)
+ p.name=titleFor(p);applyRepeatHints(a)
  draft=p;assistantDraft=a;stage=2;go(0)
 }
 function backToDescription(){stage=6;draft=null;assistantDraft=null;lastAssistant=null;go(0)}
@@ -1671,7 +1876,7 @@ function assistReview(){
  if(!a||a.p!==p)return ''
  const prompts=[]
  if(a.repeats){
-  prompts.push('<label>每组的 '+a.repeats+' 个重复属于哪一种？<select id="repeatAnswer" onchange="repeatAnswer(this.value)"><option value="">请选择，暂不推算行数</option><option value="independent" '+(a.type==='independent'?'selected':'')+'>独立样本，分别记录</option><option value="technical" '+(a.type==='technical'?'selected':'')+'>技术重复，先汇总同一样本</option></select></label>')
+  prompts.push('<label>每组的 '+a.repeats+' 个重复属于哪一种？<select id="repeatAnswer" onchange="repeatAnswer(this.value)"><option value="">请选择，暂不推算行数</option><option value="independent" '+(a.type==='independent'?'selected':'')+'>独立样本，分别记录</option><option value="technical" '+(a.type==='technical'?'selected':'')+'>同一样本的图像或复测</option></select></label>')
  }
  for(const k of p.mode==='train'?['features','outputs']:['outputs']){
   if(!p[k]||splitFields(p[k]).length!==1||getUnits(p[k])||p.target==='cls'&&k==='outputs')continue
@@ -1689,10 +1894,12 @@ function assistReview(){
  '<div id="countTip" role="status">'+countHint(a)+'</div>'+row(button('修改描述','backToDescription()')+button('改选研究目的','profileChoice()'))+'</section>'
 }
 function countHint(a){
- if(a.mixed)return note('描述中提到了多种重复。请先汇总技术重复，再手动填写'+(a.p.mode==='plan'?'每种组合的独立重复数。':'样本行数。'),true)
+ if(a.countEdited||a.readingsEdited)return note('已采用下方「重复与采集」中的手动设置。')
+ if(a.p.conditions||a.p.readings&&a.p.mode!=='plan'&&a.p.count)return note(esc(repeatMessage(a.p))+'。可在下方「重复与采集」调整。')
+ if(a.mixed)return note('请在「重复与采集」分别核对独立样本数和每个样本的图像或读数。')
  if(a.p.mode==='plan'&&a.type==='technical')return note('技术重复不计入独立重复数。请在下方另填每种组合的独立重复数。',true)
  if(a.p.mode==='plan')return note('请确认因素水平、独立重复数及排除项。未提供的条件请手动补充。')
- if(a.repeats&&a.type==='technical')return note('请先汇总同一样本的重复读数，再填独立样本行数。无法确定时只生成表头。',true)
+ if(a.repeats&&a.type==='technical')return note('已填入每个样本的读数。请在「重复与采集」中另填独立样本数。',true)
  if(a.repeats&&!a.type)return note('重复类型未确认，暂不自动计算行数。可先生成只有表头的模板。')
  if(a.count)return note('描述中给出的记录数为 '+a.count+'，请复核。')
  if(a.paired&&a.donors&&a.times.length>1)return note(a.donors+' 位供体 × '+a.times.length+' 个时间点，预计 '+a.donors*a.times.length+' 行。单一队列请在组别列填写相同组名。')
@@ -1702,9 +1909,11 @@ function countHint(a){
 function repeatAnswer(type){
  const a=assistantDraft
  a.type=type
- const plan=draft.mode==='plan',k=plan?'times':'count',field=$('d_'+k)
- const count=plan?(type==='independent'?String(a.repeats):''):suggestedCount(a,type)
- if(!a.countEdited||!field.value)field.value=draft[k]=count
+ applyRepeatHints(a)
+ for(const k of ['conditions','blocks','perCondition','readings','times','count']){
+  if($('d_'+k))$('d_'+k).value=draft[k]||''
+ }
+ refreshRepeats()
  $('countTip').innerHTML=countHint(a)
 }
 function unitAnswer(k,u){

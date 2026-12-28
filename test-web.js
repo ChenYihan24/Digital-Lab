@@ -4,7 +4,7 @@ const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</
 async function run(wechat,stalled){
  const nodes={},events={},site='https://chenyihan24.github.io'
  let request={},closed=false
- const ctx={
+ const ctx={innerWidth:1280,
   navigator:{userAgent:wechat?'Mobile MicroMessenger/8.0':'Safari'},
   location:{protocol:'https:',origin:site,pathname:'/Digital-Lab/',search:'?private=1'},
   window:{scrollTo(){},addEventListener(k,f){events[k]=f}},
@@ -17,7 +17,7 @@ async function run(wechat,stalled){
  exec('Object.hasOwn=undefined;Array.prototype.at=undefined;String.prototype.replaceAll=undefined')
  await exec(script)
  assert.equal(nodes.wechat.hidden,!wechat)
- assert.match(nodes.content.innerHTML,/体验示例/)
+ assert.match(nodes.content.innerHTML,/微球制备示例/)
  assert.match(nodes.saveState.textContent,/临时模式/)
  assert.match(nodes.edition.textContent,/网页版/)
  if(stalled){

@@ -6,13 +6,61 @@ function chooseCards(opts,info,fn){
 }
 function start(mode){draft={mode};stage=1;go(0)}
 function selectKind(kind){draft=initial(draft.mode,kind);stage=2;go(0)}
-function changeDraft(k,v){draft[k]=v;if(['count','times'].includes(k)&&assistantDraft?.p===draft)assistantDraft.countEdited=true}
+function changeDraft(k,v){
+ draft[k]=v
+ if(k==='readings'&&assistantDraft?.p===draft)assistantDraft.readingsEdited=true
+ if(k==='perCondition'&&v&&!draft.conditions&&!draft.count){
+  draft.conditions='1'
+  $('d_conditions').value='1'
+ }
+ if(['count','times','conditions','perCondition','blocks','readings','budget'].includes(k)){
+  if(assistantDraft?.p===draft&&k!=='budget'&&k!=='readings'){
+   assistantDraft.countEdited=true
+   if($('countTip'))$('countTip').innerHTML=countHint(assistantDraft)
+  }
+  refreshRepeats()
+ }
+}
+function repeatMessage(p){
+ if(p.mode==='plan'&&(!p.budget||!p.times))return '请填写组合数和每种组合的独立重复数。'
+ try{
+  const {k,n,batches,reads,count,paired}=repeatDesign(p)
+  if(!count)return '例如，4 个条件 × 3 个独立重复 × 5 张图像，得到 12 个样本、60 条明细。'
+  const steps=k?((batches>1?batches+' 批 × ':'')+k+' 个条件 × '+n+' 个独立重复 → '):''
+  return steps+count+(paired?' 条配对或纵向记录':' 个样本')+' · '+count*reads+' 条明细'
+ }catch(e){return e.message}
+}
+function refreshRepeats(){
+ const status=$('repeatTotal')
+ if(!status)return
+ status.textContent=repeatMessage(draft)
+ const total=$('d_count')
+ if(total){
+  const calc=!!draft.conditions&&!['paired','long'].includes(draft.structure)
+  total.readOnly=calc
+  if(calc){try{total.value=repeatDesign(draft).count}catch{total.value=''}}
+  else total.value=draft.count||''
+ }
+}
+function repeatFields(p){
+ const plan=p.mode==='plan',paired=['paired','long'].includes(p.structure)
+ let controls=plan?field('times','每个条件的独立重复数','例如 3','number'):paired?'':field('blocks','批次数','默认 1','number')+field('conditions','每批条件数','例如 4','number')+field('perCondition','每个条件的独立重复数','默认 1','number')
+ controls+=field('readings',paired?'每个样本每个时点的图像或读数':'每个样本的图像或读数','默认 1','number')
+ return '<fieldset class="repeatBox"><legend>重复与采集</legend><p>'+(paired?'同一个体在不同条件或时点各占一行，使用同一个体编号。':'同一条件下分别制备的样本分开计数。同一样本拍多张图或读数多次，仍算一个样本。')+'</p>'+
+ '<div class="form">'+controls+'</div><output id="repeatTotal" aria-live="polite">'+esc(repeatMessage(p))+'</output>'+
+ (plan?'':'<div class="form">'+field('count',paired?'样本与时点的总行数':'样本总行数','留空仅生成表头','number')+(paired?'':'<p>填写条件数后自动计算。各条件重复数不同时，留空前三项，直接填总行数。</p>')+'</div>')+'</fieldset>'
+}
 function field(k,title,placeholder='',type='text'){
- let attr=' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
- return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(draft[k])+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(draft[k])+'">') +fieldHelp(k)+'</label>'
+ let attr=(type==='number'?' min="1" step="1" inputmode="numeric"':'')+' id="d_'+k+'" oninput="changeDraft(\''+k+'\',this.value)" placeholder="'+esc(placeholder)+'"'
+ let val=draft[k]
+ if(k==='count'&&draft.conditions&&!['paired','long'].includes(draft.structure)){
+  attr+=' readonly'
+  try{val=repeatDesign(draft).count}catch{val=''}
+ }
+ return '<label>'+title+(type==='area'?'<textarea rows="3"'+attr+'>'+esc(val)+'</textarea>':'<input type="'+type+'"'+attr+' value="'+esc(val)+'">') +fieldHelp(k)+'</label>'
 }
 function tips(p){
- return {image:'本版接收提取好的图像特征表。每行对应独立样本，同一样本的视野先汇总。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。重复测量先汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
+ return {image:'本版接收提取好的图像特征表。每行对应独立样本，使用明细表时，按样本编号汇总多个视野。干性标签应来自独立测定，不能由待验证特征反推。请按供体或批次决定验证分组。',flow:'使用 FlowJo 等软件导出的样本级统计表。建议记录母群、门控版本和有效事件数。药物与剂量共同决定组别时，请填写组合组名。原始 FCS 文件仅记录索引。',material:'每行代表一次独立制备。复测可用明细表汇总，保留原始文件索引。',other:'先定义一行代表什么，分清独立实验与重复测量。'}[p.kind]
 }
 function questionnaire(){
  if(stage===6)return assistantPanel()
@@ -24,12 +72,12 @@ function questionnaire(){
  field('name','项目名称','给本次研究起一个名字')+field('question','希望解决什么问题？','描述研究问题')+
  (p.schema?'<div class="note">沿用已有表头　'+esc(JSON.parse(p.schema).join('、'))+'</div>':field('unit','一行代表什么独立实验单位？','如独立培养样本')+field('batch','同源样本按哪一列分组？','如供体编号或批次')+
  field('rounds','计划轮次（选填，可后续增加）','待定','number')+
- (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('times','每种组合的独立重复数','','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
- field('count','总样本行数（留空只生成表头）','根据实际样本数填写','number')+
+ (isPlan?field('budget','本轮需要多少种不同组合？','不含重复','number')+field('reference','必须包含的对照组合（选填）','按因素顺序，例如 A,低')+field('levels','可行因素与水平 · 每行一个因素','材料: A,B,C','area')+field('exclude','不可行组合（选填，每行一个完整组合）','按因素顺序，例如 B,高','area'):
+ 
  (train?'<label>结果的类型<select id="targetType" onchange="draft.target=this.value"><option value="reg">数值 · 回归</option><option value="cls" '+(p.target==='cls'?'selected':'')+'>类别 · 分类</option></select>'+fieldHelp('target')+'</label>':field('group','需要比较哪一列的不同组别？','如药物组'))+
  field('features',train?'预测前可获得的数值特征':'附加条件（选填）','用逗号分隔'))+
  field('outputs',train?'一个独立测量的目标':'要记录的数值指标，可多列','输入名称和单位')+
- field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p))+note(tips(p))+
+ field('context','溯源字段（选填，默认不作输入）','如样品来源,文件名'))+'</div>'+(p.schema?'':structureFields(p)+repeatFields(p))+note(tips(p))+
  row((assistantDraft?.p===p?button('修改描述','backToDescription()'):button('上一步','stage=1;go(0)'))+button('预览项目与模板 →','previewProject()',true)+button('取消','stage=0;draft=null;go(0)')))
 }
 function previewProject(){
@@ -39,6 +87,17 @@ function previewProject(){
   structureCheck(draft);layout(draft);stage=3;go(0)
  }catch(e){toast(e.message)}
 }
+function hasDetail(p){
+ return !p.schema&&(Number(p.readings)>1||!!p.conditions&&!['paired','long'].includes(p.structure))
+}
+function detailPreview(p,preview){
+ if(!hasDetail(p))return ''
+ const [cols,...raw]=detailRows(p)
+ return '<section class="readingPreview"><h3>图像与读数明细</h3><p>'+esc(repeatMessage(p))+'。同一样本保持编号不变，每张图或每次读数单独一行。填写真实条件后，在本项目的数据中心导入。</p>'+
+ '<details><summary>预览明细表</summary><div class="scroll">'+table(cols.map(esc),raw.slice(0,6).map(r=>r.map(esc)))+'</div></details>'+
+ (preview?'':button('下载图像与读数明细 CSV','downloadDetails()',true))+'</section>'
+}
+function downloadDetails(){saveFile('DigitalLab-'+profile.mode+'-details.csv',csv(detailRows(profile)))}
 function review(p,preview=false){
  const {head,plan,count}=layout(p),sample=templateRows(p).slice(1,6)
  const details=metrics([['研究目的',modes[p.mode]],['数据来源',kinds[p.kind]],['计划轮次',esc(p.rounds||'待定')],['模板行数',count||'仅表头']])
@@ -47,7 +106,7 @@ function review(p,preview=false){
  (plan.missed.length?note('本轮未覆盖的水平　'+esc(plan.missed.join('、')),true):'')+
  table(['顺序','组合','独立重复',...plan.names.map(esc)],plan.runs.slice(0,30).map((r,i)=>[i+1,...r.map(esc)]))+
  note('预览最多 30 行。请人工复核相容性、对照与批次安排，完整顺序见 CSV。首轮方案只追求覆盖，未使用预测模型。'):'')+
- '<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
+ detailPreview(p,preview)+'<h2>记录模板 · '+head.length+' 列</h2><div class="scroll">'+table(head.map(esc),sample.map(r=>r.map(esc)))+'</div><p>轮次、来源分组和真实测量值由实验人员填写。可按实际情况增删样本行。</p>'+
  row(preview?button('修改回答','stage=2;go(0)')+button('创建项目并生成模板','createProject()',true):button('下载记录模板 CSV','downloadTemplate()',true)+link('导入结果',3)+button('复制并修改问卷','draft={...profile};stage=2;go(0)')+(plan?button('转为分组分析项目','followPlan()'):'')))
 }
 function followPlan(){
@@ -119,7 +178,7 @@ function guidedView(i){
  if(i===1)return hub()
  if(i===0&&(stage||!profile&&!rows.length))return landing()
  if(i===6)return null
- if(i===3&&book)return (rows.length&&!pending?'<details class="replaceSheet"><summary>更换本轮表格</summary>'+dropZone(false)+'</details>':dropZone(false))+(rows.length&&!pending?(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
+ if(i===3&&book)return (rows.length&&!pending?'<details class="replaceSheet"><summary>更换本轮表格</summary>'+dropZone(false)+'</details>':dropZone(false))+(rows.length&&!pending?readingSummary()+(profile.mode==='train'?mapView():mappingView())+card('数据预览',table(h.map(esc),rows.slice(0,8).map(r=>r.map(esc)))):'')+attachments()
  if(i===3&&!profile&&!rows.length)return dropZone(true)
  if(!profile&&!rows.length)return card('从研究目的开始',link('填写项目问卷 →',0,true)+link('已有项目',1))
  if(!profile)return i===2?card('示例项目',button('为我的研究定制模板','profileChoice()',true)):null

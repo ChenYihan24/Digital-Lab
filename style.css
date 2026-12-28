@@ -207,3 +207,17 @@ main .route{padding:14px}main .askLab{padding:16px}
 @media(max-width:360px){.upload{display:flex;align-items:stretch}.upload button{margin:8px 0}.topline h1{font-size:20px}.topline .plain{font-size:13px}}
 @media(prefers-reduced-motion:reduce){button,.file{transition:none}}
 }
+
+.repeatBox{border:0;border-top:1px solid #c9deda;min-inline-size:0;padding:6px 0 0;margin:26px 0 16px}
+.repeatBox legend,.readingPreview h3{font-size:17px;font-weight:650;color:#17394a;padding:0 12px 0 0}
+.repeatBox p,.readingPreview p{margin:5px 0 13px;color:#456171;line-height:1.65}
+.repeatBox .form:first-of-type{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
+.repeatBox input[readonly]{background:#edf2f3;color:#455f6f}
+.repeatBox output{display:block;font-weight:600;color:#095d56;background:#e6f5f0;border-radius:7px;padding:12px 15px;margin:16px 0;font-variant-numeric:tabular-nums}
+.repeatBox .form p{align-self:end;margin:0 0 3px;font-size:13px}
+.readingPreview{margin:20px 0;border-block:1px solid #d6e4e4;padding:15px 0}
+.readingPreview h3{margin:0 0 8px}
+.readingPreview details{margin:8px 0 14px}
+.readingPreview summary{cursor:pointer;color:#08645e;font-weight:600}
+.readingPreview table{white-space:nowrap}
+@media(max-width:540px){.repeatBox .form:first-of-type{grid-template-columns:1fr}.repeatBox input{min-width:0}}

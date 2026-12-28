@@ -71,7 +71,7 @@ function chooseGoal(mode){
  p.mode=mode
  if(mode==='stats'&&!p.group){p.group=p.features.split(',')[0]||'';p.features=splitFields(p.features).slice(1).join(',')}
  if(mode==='train'&&!p.features&&p.group)p.features=p.group
- p.name=titleFor(p);p.count=suggestedCount(a,a.type)
+ p.name=titleFor(p);applyRepeatHints(a)
  draft=p;assistantDraft=a;stage=2;go(0)
 }
 function backToDescription(){stage=6;draft=null;assistantDraft=null;lastAssistant=null;go(0)}
@@ -80,7 +80,7 @@ function assistReview(){
  if(!a||a.p!==p)return ''
  const prompts=[]
  if(a.repeats){
-  prompts.push('<label>每组的 '+a.repeats+' 个重复属于哪一种？<select id="repeatAnswer" onchange="repeatAnswer(this.value)"><option value="">请选择，暂不推算行数</option><option value="independent" '+(a.type==='independent'?'selected':'')+'>独立样本，分别记录</option><option value="technical" '+(a.type==='technical'?'selected':'')+'>技术重复，先汇总同一样本</option></select></label>')
+  prompts.push('<label>每组的 '+a.repeats+' 个重复属于哪一种？<select id="repeatAnswer" onchange="repeatAnswer(this.value)"><option value="">请选择，暂不推算行数</option><option value="independent" '+(a.type==='independent'?'selected':'')+'>独立样本，分别记录</option><option value="technical" '+(a.type==='technical'?'selected':'')+'>同一样本的图像或复测</option></select></label>')
  }
  for(const k of p.mode==='train'?['features','outputs']:['outputs']){
   if(!p[k]||splitFields(p[k]).length!==1||getUnits(p[k])||p.target==='cls'&&k==='outputs')continue
@@ -98,10 +98,12 @@ function assistReview(){
  '<div id="countTip" role="status">'+countHint(a)+'</div>'+row(button('修改描述','backToDescription()')+button('改选研究目的','profileChoice()'))+'</section>'
 }
 function countHint(a){
- if(a.mixed)return note('描述中提到了多种重复。请先汇总技术重复，再手动填写'+(a.p.mode==='plan'?'每种组合的独立重复数。':'样本行数。'),true)
+ if(a.countEdited||a.readingsEdited)return note('已采用下方「重复与采集」中的手动设置。')
+ if(a.p.conditions||a.p.readings&&a.p.mode!=='plan'&&a.p.count)return note(esc(repeatMessage(a.p))+'。可在下方「重复与采集」调整。')
+ if(a.mixed)return note('请在「重复与采集」分别核对独立样本数和每个样本的图像或读数。')
  if(a.p.mode==='plan'&&a.type==='technical')return note('技术重复不计入独立重复数。请在下方另填每种组合的独立重复数。',true)
  if(a.p.mode==='plan')return note('请确认因素水平、独立重复数及排除项。未提供的条件请手动补充。')
- if(a.repeats&&a.type==='technical')return note('请先汇总同一样本的重复读数，再填独立样本行数。无法确定时只生成表头。',true)
+ if(a.repeats&&a.type==='technical')return note('已填入每个样本的读数。请在「重复与采集」中另填独立样本数。',true)
  if(a.repeats&&!a.type)return note('重复类型未确认，暂不自动计算行数。可先生成只有表头的模板。')
  if(a.count)return note('描述中给出的记录数为 '+a.count+'，请复核。')
  if(a.paired&&a.donors&&a.times.length>1)return note(a.donors+' 位供体 × '+a.times.length+' 个时间点，预计 '+a.donors*a.times.length+' 行。单一队列请在组别列填写相同组名。')
@@ -111,9 +113,11 @@ function countHint(a){
 function repeatAnswer(type){
  const a=assistantDraft
  a.type=type
- const plan=draft.mode==='plan',k=plan?'times':'count',field=$('d_'+k)
- const count=plan?(type==='independent'?String(a.repeats):''):suggestedCount(a,type)
- if(!a.countEdited||!field.value)field.value=draft[k]=count
+ applyRepeatHints(a)
+ for(const k of ['conditions','blocks','perCondition','readings','times','count']){
+  if($('d_'+k))$('d_'+k).value=draft[k]||''
+ }
+ refreshRepeats()
  $('countTip').innerHTML=countHint(a)
 }
 function unitAnswer(k,u){

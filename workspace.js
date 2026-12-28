@@ -32,7 +32,7 @@ function projectId(){
  return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
 }
 async function initLab(){
- $('edition').textContent='v0.5.3 / '+(onlineSite?'网页版':'离线版')
+ $('edition').textContent='v0.5.4 / '+(onlineSite?'网页版':'离线版')
  $('wechat').hidden=!isWeChat
  const dlg=$('preview')
  if(!dlg.showModal){
@@ -136,7 +136,7 @@ function shareDesign(b){
  const p={...validProfile(b.profile),name:'共享模板',question:'请填写自己的研究问题',count:''}
  let dlg=$('preview')
  const fields=layout(p).head.map(esc).join('、')
- dlg.innerHTML='<h2>核对共享模板</h2>'+note('只分享实验设计。已移除原项目名称、问题、样本行数、数据、附件和笔记。')+
+ dlg.innerHTML='<h2>核对共享模板</h2>'+note('只分享实验设计。保留条件数和重复设置，移除原项目名称、问题、数据、附件和笔记。')+
  '<h3>'+esc(modes[p.mode])+'</h3><p>保留字段　'+fields+'</p>'+
  (p.mode==='plan'?'<h3>因素水平</h3><pre>'+esc(p.levels)+'</pre>':'')+
  '<p>请先核对字段、因素水平和配置中是否含有敏感信息。</p><details><summary>查看完整配置</summary><pre id="sharedConfig">'+esc(JSON.stringify(p,null,2))+'</pre></details>'+
@@ -149,11 +149,11 @@ function exportDesign(){
 function validProfile(p){
  if(!p||typeof p.mode!=='string'||typeof p.kind!=='string'||!Object.prototype.hasOwnProperty.call(modes,p.mode)||!Object.prototype.hasOwnProperty.call(kinds,p.kind))throw Error('项目类型不支持')
  let out=initial(p.mode,p.kind)
- for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping']){
+ for(let k of [...Object.keys(out),'structure','subject','axis','schema','mapping','savedHead']){
   if(p[k]!==undefined){if(typeof p[k]!=='string')throw Error('配置损坏');out[k]=p[k]}
  }
- if(out.schema){
-  const cols=JSON.parse(out.schema),mapped=JSON.parse(out.mapping)
+ if(out.schema||out.savedHead){
+  const cols=JSON.parse(out.schema||out.savedHead),mapped=JSON.parse(out.mapping)
   if(!Array.isArray(cols)||cols.some(c=>typeof c!=='string')||cols.length>80)throw Error('字段格式错误')
   const valid=out.mode==='train'?['id','g','x','y','-']:['id','subject','group','time','measure','-']
   if(!Array.isArray(mapped)||mapped.length!==cols.length||mapped.some(v=>!valid.includes(v)))throw Error('字段映射错误')
