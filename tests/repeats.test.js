@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
-const {initial,layout,templateRows,repeatDesign,detailRows,collapseReadings}=require('./planner')
-const {normalize}=require('./import')
+const {initial,layout,templateRows,repeatDesign,detailRows,collapseReadings}=require('../src/core/planner')
+const {normalize}=require('../src/core/import')
 const p={...initial('stats','other'),name:'练习',outputs:'评分',conditions:'4',perCondition:'3',readings:'5'}
 const [head,...raw]=normalize(detailRows(p))
 assert.equal(layout(p).count,12)

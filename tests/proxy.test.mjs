@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import proxy from './examples/ai-proxy.mjs'
-import {modelInstructions} from './model-prompts.mjs'
+import proxy from '../examples/ai-proxy.mjs'
+import {modelInstructions} from '../src/core/model-prompts.mjs'
 const env={ALLOWED_ORIGIN:'https://lab.example',ACCESS_TOKEN:'T'.repeat(32),MODEL_ID:'test',MODEL_API_KEY:'dummy'}
 const headers={Origin:env.ALLOWED_ORIGIN,Authorization:'Bearer '+env.ACCESS_TOKEN,'Content-Type':'application/json'}
 const sample={task:'columns',input:JSON.stringify({task:'训练',columns:['编号','评分']})}

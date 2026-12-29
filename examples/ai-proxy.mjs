@@ -1,6 +1,6 @@
 // Optional Cloudflare Worker. This file isn't included in the application build.
 // Set secrets in the hosting service, never in this repository or in index.html.
-import {modelInstructions} from '../model-prompts.mjs'
+import {modelInstructions} from '../src/core/model-prompts.mjs'
 
 function keys(o,...allowed){
  return !!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===allowed.length&&allowed.every(k=>Object.hasOwn(o,k))

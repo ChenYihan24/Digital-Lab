@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm')
-const html=fs.readFileSync('classic.html','utf8'),code=html.split('<script>')[1].split('</script>')[0]
+const html=fs.readFileSync(require('node:path').join(__dirname, '../classic.html'),'utf8'),code=html.split('<script>')[1].split('</script>')[0]
 const suite=async function(){
  function ok(condition,label){if(!condition)throw Error(label)}
  const verify=()=>{
@@ -79,7 +79,7 @@ const suite=async function(){
 }
 if(process.argv[2]==='browser'){
  const script='let ticks=0;function pump(){if(++ticks<5000&&!document.body.innerText.startsWith("QA ")){document.title=String(ticks);for(let i=0;i<25000;i++)Math.random();setTimeout(pump,1)}}pump();initLab().then(async()=>{await ('+suite.toString()+')();clearTimeout(timer);if(!db||dirty)throw Error("persistence");const stored=await dbOp("readonly",s=>s.getAll());if(!stored.some(b=>b.rounds[0].rows.length===4))throw Error("readback");document.body.innerText="QA PASS"}).catch(e=>document.body.innerText="QA ERROR "+e.stack)'
- fs.writeFileSync('qa-local.html',html.replace('digital-lab-v3','digital-lab-qa-'+Date.now()).replace(/initLab\(\)\s*<\/script>/,()=>script+'\n</script>'))
+ fs.writeFileSync(require('node:path').join(__dirname, '../qa-local.html'),html.replace('digital-lab-v3','digital-lab-qa-'+Date.now()).replace(/initLab\(\)\s*<\/script>/,()=>script+'\n</script>'))
 }else{
  const nodes={},ctx={innerWidth:1280,console,Blob,structuredClone,crypto,clearTimeout,setTimeout,window:{scrollTo(){},addEventListener(){}},document:{getElementById(k){return nodes[k]??={showModal(){},close(){}}}},FileReader:class{readAsDataURL(){this.result='data:;base64,cmF3';this.onload()}}}
  vm.runInNewContext(code.replace(/\ninitLab\(\)\s*$/,'')+'\n;('+suite.toString()+')()',ctx).then(()=>console.log('v0.5 workflow tests passed')).catch(e=>{console.error(e);process.exitCode=1})

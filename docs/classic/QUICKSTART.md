@@ -6,7 +6,7 @@
 2. 在模拟示例中选独立重复，浓度单位填 g/L，活率单位填 %。5 批 × 6 档 × 2 个独立样本，预计 60 行。若为技术重复，应先按独立样本汇总，行数未知可留空。用「解释每个选项」查看说明或请模型举例。
 3. 修改问卷，预览后再创建项目。创建后下载的模板没有实测结果。已有 Excel 可直接导入，核对表头后检查建议的字段用途。选用模型时需勾选才采用其列用途建议。
 
-使用其他解析方式前，请阅读 [模型下载、数据范围与可选代理](./ASSISTANT.md)。不使用 AI 也能完成全部建项和分析操作。
+使用其他解析方式前，请阅读 [模型下载、数据范围与可选代理](../../ASSISTANT.md)。不使用 AI 也能完成全部建项和分析操作。
 
 ## 直接导入
 
@@ -43,4 +43,4 @@
 
 ## 开发
 
-修改源码后执行 node build.js。依次运行 node test.js、node test-workflow.js、node test-web.js、node test-assistant.js 和 node test-proxy.mjs。用 node test-workflow.js browser 生成隔离的本地测试页 qa-local.html，在浏览器打开后应显示 QA PASS。测试页不打包。
+在仓库根目录执行 `npm run build` 和 `npm run check`。运行 `node tests/workflow.test.js browser` 可生成隔离的本地测试页 `qa-local.html`，在浏览器打开后应显示 QA PASS。请勿提交此测试页。

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const script=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0].replace(/;launchStudio\(\)\s*$/,'')
+const script=fs.readFileSync(require('node:path').join(__dirname, '../index.html'),'utf8').split('<script>')[1].split('</script>')[0].replace(/;launchStudio\(\)\s*$/,'')
 const nodes={},document={querySelector:()=>({checked:true}),getElementById(id){return nodes[id]??={value:'',classList:{add(){}},open:false,showModal(){this.open=true},close(){this.open=false},scrollIntoView(){},insertAdjacentHTML(where,s){this.innerHTML+=s},querySelector(){return null}}}}
 const suite=async()=>{
  const verify=()=>{for(const el of Object.values(nodes))for(const m of (el.innerHTML||'').matchAll(/on(?:input|click|change|keydown|dblclick|paste)="([^"]*)"/g))new Function(m[1].replaceAll('&quot;','"').replaceAll('&#39;',"'").replaceAll('&amp;','&').replaceAll('&gt;','>').replaceAll('&lt;','<'))}

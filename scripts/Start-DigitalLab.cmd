@@ -29,7 +29,7 @@ if "%DL_EXE%"=="%~dp0ollama.exe" (
 echo Keep this window open while using Ollama. Close it to stop.
 echo If the port is busy, quit Ollama from the system tray first.
 echo In Digital Lab choose Ollama, then detect available models.
-echo Site: https://chenyihan24.github.io/Digital-Lab/?v=0.5.1
+echo Site: https://chenyihan24.github.io/Digital-Lab/classic.html?v=0.6.0
 "%DL_EXE%" serve
 if errorlevel 1 pause
 endlocal

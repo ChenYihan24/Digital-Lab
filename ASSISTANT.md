@@ -1,6 +1,12 @@
 # Digital Lab 项目助手
 
-## 先试一遍
+## v1.0 工作站
+
+新建项目时可在向导中输入研究描述，点击「解析并核对」，逐项检查字段与单位。报告里的「可选 AI 解读」会使用指标名、最近最多 8 轮的汇总和提示。使用外部代理前，先核对接收地址及预览内容。仓库的代理示例只处理建项、列名与帮助请求，未实现报告解读所需的 `summary`。
+
+[新版使用指南](docs/quickstart.md) · [旧版工作台](docs/classic/README.md)
+
+## 旧版工作台示例
 
 工作台 → 一句话建项目 → 活率预测 → 生成问卷草稿。若选独立重复，示例给出 60 行。若选技术重复，系统留空行数，请按实际独立样本填写。项目名称、问题、单位和字段都可以修改。确认后才建项。没有实测数据时，模板的结果列保持空白。
 
@@ -19,7 +25,7 @@
 
 浏览器和 Ollama 两种方式都在使用者的设备上推理，无按次模型 API 费用。浏览器模型首次加载需要网络，后续缓存取决于浏览器。模型可能误判，务必复核原文、独立样本数、列单位与实验分组。加载缓慢可点「停止解析」，改用快速识别或手动建项。停止解析不能撤回已经发送的内容。
 
-## 哪些信息会交给模型
+## 旧版工作台会交给模型哪些信息
 
 | 操作 | 本次输入 |
 |---|---|
@@ -27,14 +33,14 @@
 | 核对列名 | 任务类型与所选表头行的列名。若表头选错，请先改正，否则该行的值会被视为列名。|
 | 解释问卷 | 任务类型、题目和固定帮助文字，不含填写的答案 |
 
-模型还会收到固定的[操作说明](./model-prompts.mjs)。助手不附带整表、原文件、笔记或历史项目。云端模式每次都预览本次输入与接收地址，确认后才发送。代理和上游模型服务均能收到该输入。代理访问码单独随请求头发往代理，不存入项目或备份。不得填写上游模型 API 密钥。请避免输入身份信息或未经授权的未公开内容。
+模型还会收到固定的[操作说明](./src/core/model-prompts.mjs)。助手不附带整表、原文件、笔记或历史项目。云端模式每次都预览本次输入与接收地址，确认后才发送。代理和上游模型服务均能收到该输入。代理访问码单独随请求头发往代理，不存入项目或备份。不得填写上游模型 API 密钥。请避免输入身份信息或未经授权的未公开内容。
 
 ## 在自己的电脑上用 Ollama
 
 1. 安装 [Ollama](https://ollama.com/download)，启动后在终端运行 `ollama pull qwen3:0.6b`。如已装有本地 Qwen3，可跳过下载。
-2. Windows 默认安装用户可退出 Ollama 托盘程序，下载并检查 [Start-DigitalLab.cmd](./Start-DigitalLab.cmd)，双击启动，保持窗口打开。启动器校验 Ollama 的发布者签名，仅在当前进程中配置网页来源、关闭云端功能并监听本机。关闭窗口即可停止。若提示端口占用，请先退出已有服务。
+2. Windows 默认安装用户可退出 Ollama 托盘程序，下载并检查 [Start-DigitalLab.cmd](./scripts/Start-DigitalLab.cmd)，双击启动，保持窗口打开。启动器校验 Ollama 的发布者签名，仅在当前进程中配置网页来源、关闭云端功能并监听本机。关闭窗口即可停止。若提示端口占用，请先退出已有服务。
 3. 其他安装方式请参考 [Ollama 配置说明](https://docs.ollama.com/faq)，将 `OLLAMA_ORIGINS` 设为 `https://chenyihan24.github.io`，保持只监听本机并重启服务。该来源覆盖这个域名下的所有网页，仅在信任时允许，避免使用通配符。
-4. 从同一台电脑打开[在线工作台](https://chenyihan24.github.io/Digital-Lab/?v=0.5.1)，点「一句话建项目」→「本机服务 · Ollama」→「检测本机模型」。浏览器可能会请求访问本地网络。只有信任页面时才允许。检测仅访问本机 `127.0.0.1:11434/api/tags`，点击生成才向本机 `/api/chat` 发送本次输入。
+4. 从同一台电脑打开[在线工作台](https://chenyihan24.github.io/Digital-Lab/classic.html?v=0.6.0)，点「一句话建项目」→「本机服务 · Ollama」→「检测本机模型」。浏览器可能会请求访问本地网络。只有信任页面时才允许。检测仅访问本机 `127.0.0.1:11434/api/tags`，点击生成才向本机 `/api/chat` 发送本次输入。
 
 **连接不上时**，先在同一台电脑打开 [本机模型列表](http://127.0.0.1:11434/api/tags)。打不开时检查服务是否启动。能打开但网页检测失败时，检查网站访问本地网络的权限与来源配置。能连接但没有模型时，请先下载支持的本地 Qwen3，再重新检测。手机无法通过这个地址使用电脑上的模型。无需开放公网端口。
 
@@ -44,11 +50,11 @@
 
 GitHub Pages 仅提供静态网页。仓库中的 [Worker 样例](./examples/ai-proxy.mjs) 没有部署，默认不开启。需要代理的维护者可使用以下方式。
 
-1. 在自己的 Cloudflare Workers 项目中，以 `examples/ai-proxy.mjs` 为模块入口，连同相对路径下的 `model-prompts.mjs` 一起打包。示例调用[硅基流动对话接口](https://docs.siliconflow.cn/docs/api/chat-completions-post)。
+1. 在自己的 Cloudflare Workers 项目中，以 `examples/ai-proxy.mjs` 为模块入口，连同相对路径下的 `src/core/model-prompts.mjs` 一起打包。示例调用[硅基流动对话接口](https://docs.siliconflow.cn/docs/api/chat-completions-post)。
 2. 在服务端设置 `ALLOWED_ORIGIN` 为单一可信来源，例如 `https://chenyihan24.github.io`，不含路径及末尾斜杠。将 `MODEL_ID` 设置为账号可用的支持 JSON 文本输出的聊天模型，建议使用非推理模式。先确认费用、用量限制和数据政策。
 3. 用[服务端密钥管理](https://developers.cloudflare.com/workers/configuration/secrets/)保存 `MODEL_API_KEY` 和单独生成的随机 `ACCESS_TOKEN`，后者建议至少 32 个随机字符。两者均不得放入代码、网页或 Git 仓库。设置速率限制和费用上限，避免记录正文和请求头。样例仅提供访问码验证，长期多人使用应按需加入独立身份认证和撤销机制。
 4. 部署后在页面填写自己的 `https://域名/assist` 地址及代理访问码。只用模拟描述试发，核对发送内容后确认。代理要求 HTTPS 来源、POST、Bearer 访问码和 JSON 请求。缺少配置时拒绝调用。浏览器打开离线文件时不能使用这个代理样例。
 
-请求正文为 `{ "task": "project", "input": "用温度预测评分" }`。任务还可取 `columns` 或 `help`，这两项的 input 为 JSON 字符串。回复形如 `{ "answer": "{\"mode\":\"train\",\"features\":\"温度\",\"outputs\":\"评分\"}" }`。在仓库根目录运行 `node test-proxy.mjs` 可用模拟上游验证请求边界，无需密钥或真实网络调用。
+请求正文为 `{ "task": "project", "input": "用温度预测评分" }`。任务还可取 `columns` 或 `help`，这两项的 input 为 JSON 字符串。回复形如 `{ "answer": "{\"mode\":\"train\",\"features\":\"温度\",\"outputs\":\"评分\"}" }`。在仓库根目录运行 `node tests/proxy.test.mjs` 可用模拟上游验证请求边界，无需密钥或真实网络调用。
 
-[WebLLM 说明](https://webllm.mlc.ai/docs/) · [返回快速入门](./QUICKSTART.md)
+[WebLLM 说明](https://webllm.mlc.ai/docs/) · [返回快速入门](./docs/classic/QUICKSTART.md)

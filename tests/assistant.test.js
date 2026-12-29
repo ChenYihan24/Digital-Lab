@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
-const src=fs.readFileSync('classic.html','utf8').split('<script>')[1].split('</script>')[0].replace(/\ninitLab\(\)\s*$/,'')
+const src=fs.readFileSync(require('node:path').join(__dirname, '../classic.html'),'utf8').split('<script>')[1].split('</script>')[0].replace(/\ninitLab\(\)\s*$/,'')
 const suite=function(){
  let [a,b,c]=examples.map(x=>parseStudy(x[1]))
  console.log('Parsed',JSON.stringify([a.p.features,a.p.outputs,a.batches,a.levels,a.repeats,b.donors,b.times,c.p.levels,c.p.budget,c.p.times]))

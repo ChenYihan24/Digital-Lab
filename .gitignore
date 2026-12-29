@@ -1,0 +1,25 @@
+# Development tools and local state
+node_modules/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/.agents/
+/.codex/
+/qa-local.html
+
+# Local experiments, backups and model downloads
+/data/
+/backups/
+/recordings/
+/models/
+/scripts/models/
+/scripts/ollama.exe
+*.fcs
+*.mp4
+*.dlab.json
